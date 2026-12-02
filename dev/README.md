@@ -6,11 +6,11 @@ Maintainer scripts and the configuration they read. Run from the package root.
 ## Specmill generation
 
 - `install_specmill.R` + `specmill-lock.json`: install and verify the pinned Specmill toolkit (`verify_specmill()`); the library lives in the ignored `specmill-pilot/artifacts/`.
+- `bump_specmill.R`: move the Specmill pin to a new commit, reinstall it and re-adopt its generated output.
 - `generate_specmill.R`: plan, apply or check wrappers generated from `specmill.yml` and `apis/*.yml`.
 - `specmill_callbacks.R`, `specmill_pubchem_callbacks.R`: generation callbacks listed in `specmill.yml`.
 - `specmill-333/`: `SELECTION.md` (the `apis/` layout, keep-or-convert record, unresolved contracts and what is still outside Specmill) and `verify.R` (opt-out discovery check, CI).
 - `specmill-342/`: `verify.R`, `emit.R`, `adoption.json` (native helper adoption check, CI).
-- `generate_local_client.R`, `verify_local_client.R`, `LOCAL_CLIENTS.md`: generate and verify a local, non-public client package.
 
 ## Tests
 
@@ -27,9 +27,8 @@ Maintainer scripts and the configuration they read. Run from the package root.
 - `check_hook_config.R`: validate `inst/hook_config.yml`.
 - `check_public_api.R`: guard that public code and docs only use production APIs.
 - `probe_api_compatibility.R`: live API compatibility probe (workflow).
-- `coverage.yml` + `update_coverage.R`: schema coverage badges (`--apply` to write).
+- `coverage.yml` + `update_coverage.R`: schema coverage badges (`--apply` to write); `coverage-baseline.json` is the baseline named in `coverage.yml`, written by `update_coverage.R --apply`.
 - `db_smoke_check.R`: smoke-test built DSSTox/ECOTOX/ToxVal databases (workflows).
 - `build.R`: local pre-release steps (document, find missing globals).
 - `build_testing_chemicals.R`: refresh `data/testing_chemicals.rda`.
 - `normalize_news.R`: normalise `NEWS.md` during release.
-- `checkpoint.R`, `load_packages.R`: personal session bootstrap (schema hash checkpoint, package loader).
