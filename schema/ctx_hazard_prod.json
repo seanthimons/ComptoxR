@@ -687,307 +687,6 @@
         ],
         "type": "object"
       },
-      "ToxRefBatch": {
-        "description": "Export of all extracted dose-treatment group-effect information as well as doses not eliciting effects from ToxRefDB for the dtxsids listed in the input. Data from ToxRefDB is also summarized in ToxValDB, including inferred NEL and NOAEL effect levels based on the reported LEL and LOAEL, respectively.",
-        "properties": {
-          "adminMethod": {
-            "description": "Specific path by which the test substance was administered via the administration route. Examples include capsule, diet, gavage, or topical.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "adminRoute": {
-            "description": "Path by which test substance was administered to animal. Options include oral, dermal, inhalation, injection, or other.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "cancerRelated": {
-            "description": "Indicates if effect is considered cancer related (1) or not.",
-            "type": "boolean"
-          },
-          "casrn": {
-            "description": "Curated casrn from DSSTOX chemical curation",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "citation": {
-            "description": "Citation in source document",
-            "maxLength": 1024,
-            "minLength": 0,
-            "type": "string"
-          },
-          "conc": {
-            "description": "Concentration of a test chemical, typically reported in ppm within the exposure matrix (e.g., feed or water).",
-            "type": "string"
-          },
-          "concUnit": {
-            "description": "Unit associated with a concentration of a test chemical, typically reported as ppm.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "criticalEffect": {
-            "description": "Boolean description for an effect by dose treatment group. â€œTRUEâ€ corresponds to a toxic or adverse effect denoted in the study summary or via expert judgement using a weight-of-evidence approach. â€œFALSEâ€ indicates that although an effect is produced at this level, it is not considered adverse, nor immediate precursors to specific adverse effects. If there are several critical effects, the no observed adverse effect level (NOAEL) is determined from the highest dose level without critical effects. The lowest dose level at which the critical effect was observed in a study is the lowest observed adverse effect level (LOAEL.)",
-            "type": "boolean"
-          },
-          "direction": {
-            "description": "Description of the net change across all doses that indicates whether the numerical data increased, decreased, or stayed the same. Also can be used to describe effects that did not have numerical data, but were still described in the study source.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "doseAdjusted": {
-            "description": "The amount of the chemical administered in mg/kg of body weight/day (mg/kg/day). This value is typically different between male and female groups receiving the same dose concentration (conc) due to differences in bodyweight. If dose_adjusted values were not provided in a study, then they were calculated using species scaling factors (FAO/WHO, 2000).",
-            "type": "string"
-          },
-          "doseAdjustedUnit": {
-            "description": "Unit associated with the adjusted dose of a chemical, typically reported in mg/kg/day.",
-            "maxLength": 32,
-            "minLength": 0,
-            "type": "string"
-          },
-          "doseComment": {
-            "description": "NULL if no additional comment needed. Field can be used to explain any differences in dosing over the dosing interval and/or clarifying comments on how the dose was administered.",
-            "maxLength": 1024,
-            "minLength": 0,
-            "type": "string"
-          },
-          "doseDuration": {
-            "description": "Amount of time a group is dosed. This varies within studies depending on the dose period of a particular treatment group.",
-            "type": "string"
-          },
-          "doseDurationUnit": {
-            "description": "Unit of time associated with the dose duration. Typically in days or months.",
-            "maxLength": 16,
-            "minLength": 0,
-            "type": "string"
-          },
-          "doseEnd": {
-            "description": "Time during an animal's life that the administration of a test substance stopped.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "doseEndUnit": {
-            "description": "Unit of time associated with the end of the dose (dose_end).",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "doseLevel": {
-            "description": "Numeric rank indicating the level of dose administered to test animals, with lower dose levels indicating lower concentrations of a chemical (e.g., 0 = vehicle, 1 = lowest dose, etc.). The dose level for some studies may be staggered since concentrations may vary by sex (e.g, male treatment group: 0 = vehicle, 1 = lowest dose, 3 = second lowest dose, etc.).",
-            "format": "int32",
-            "type": "integer"
-          },
-          "dosePeriod": {
-            "description": "Period within a group's lifetime that the animals were dosed and the sample for an endpoint's data was taken (when the animals were sacrificed).",
-            "maxLength": 32,
-            "minLength": 0,
-            "type": "string"
-          },
-          "doseStart": {
-            "description": "Time during an animal's life that the administration of a test substance began.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "doseStartUnit": {
-            "description": "Unit of time associated with the start of the dose (dose_start).",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "dtxsid": {
-            "description": "Unique identifier from DSSTox",
-            "maxLength": 45,
-            "minLength": 0,
-            "type": "string"
-          },
-          "effectComment": {
-            "description": "NULL if no additional comment needed; contains information that the extractor/curator found helpful in describing issues related to a treatment-group-effect (e.g. units not reported, effect only reported for certain treatment groups, etc.).",
-            "maxLength": 1024,
-            "minLength": 0,
-            "type": "string"
-          },
-          "effectDesc": {
-            "description": "More specific description for an effect than endpoint_category, usually detailing a specific condition associated with an endpoint_target (e.g. dysplasia, atrophy, necrosis, etc.).",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "effectDescFree": {
-            "description": "Brief verbatim text from study file that was entered if the effect description differed from predetermined endpoint terminology.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "effectVal": {
-            "description": "Numeric value of a measured effect, can be continuous or dichotomous (incidence) data.",
-            "type": "string"
-          },
-          "effectValUnit": {
-            "description": "Unit associated with the effect value.",
-            "maxLength": 128,
-            "minLength": 0,
-            "type": "string"
-          },
-          "effectVar": {
-            "description": "Measurement of the variance for a set of data associated with a measured effect, generally reported as the standard deviation (SD) or standard error (SE).",
-            "type": "string"
-          },
-          "effectVarType": {
-            "description": "Name of the variance metric used to determine the effect variance, typically the standard deviation (SD) or standard error (SE). Other effect_var types include: interquartile range, 95% confidence limit, and none.",
-            "maxLength": 32,
-            "minLength": 0,
-            "type": "string"
-          },
-          "endpointCategory": {
-            "description": "The broadest descriptive term for an endpoint. Possible endpoint categories include: systemic,  developmental, reproductive, and cholinesterase.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "endpointTarget": {
-            "description": "More specific description than endpoint_type, often indicating where or how the sample was collected to supply data for a particular endpoint. Target may describe an organ, tissue, metabolite or protein measured.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "endpointType": {
-            "description": "The subcategory for endpoint_category, which is more descriptive for a particular endpoint (e.g. pathology gross, clinical chemistry, reproductive performance, etc.)",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "generation": {
-            "description": "Generation a test animal belongs to. The F0 generation is the first generation mating group for MGR studies and is the default for non-reproductive studies (CHR, SUB, SAC). F1 is the second generation mating group, selected from either F1a or F1b litters. F2 is the third generation mating group, selected from either F2a or F2b litters. F1a and F1b are the first and second litter groups produced by F0 matings, F2a and F2b are the first and second litter groups produced by F1 matings, and F3a and F3b are the first and second litter groups produced by F2 matings. The fetal generation is the group produced by F0 matings in DEV studies, and are typically removed from a female via cesarean section in DEV studies.",
-            "maxLength": 16,
-            "minLength": 0,
-            "type": "string"
-          },
-          "lifeStage": {
-            "description": "Stage of life that a measurement was taken. CHR, SUB, and SAC studies typically only have adult for life_stage, whereas DEV and MGR studies will always be characterized by multiple life stages. The different life stages in the database include: fetal, juvenile, adult, adult-pregnancy and pregnancy.",
-            "maxLength": 32,
-            "minLength": 0,
-            "type": "string"
-          },
-          "name": {
-            "description": "Curated chemical name from DSSTOX chemical curation",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "noQuantDataReported": {
-            "description": "Indicates if qualitative (1) or quantitative (0) effect data was reported.",
-            "type": "boolean"
-          },
-          "numAnimals": {
-            "description": "Number of animals per treatment group",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "sampleSize": {
-            "description": "Number of animals used for an examination for a particular effect.",
-            "maxLength": 8,
-            "minLength": 0,
-            "type": "string"
-          },
-          "sex": {
-            "description": "Gender of a test animal. The gender of fetal groups is denoted as MF for both males and females.",
-            "maxLength": 8,
-            "minLength": 0,
-            "type": "string"
-          },
-          "species": {
-            "description": "Species of the animal test subject used in a study.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "strain": {
-            "description": "Intraspecific description of group of animals used in a study; generally, a stock of animals that share a uniform morphological or physiological character, or group that is genetically uniform.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "strainGroup": {
-            "description": "Descriptive category for a group of test animals that is more general than the strain. ",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "studyId": {
-            "description": "A unique numeric identifier for each study in the database.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "studySource": {
-            "description": "Organization that provided or authored the document for curation.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "studySourceId": {
-            "description": "Unique document identifier provided by the study source.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "studyType": {
-            "description": "Classification to describe animal toxicity testing that was conducted. Based on either dose period, subjects involved, or measured effects of interest, study types include: ACU (acute): Dose period typically a day or less. Excludes developmental and neurological studies.; SAC (subacute): Dose period is typically 21-28 days. Excludes developmental and neurological studies.; SUB (subchronic): Dose period is typically 13 weeks, but may be as long as 6 months. Excludes developmental and neurological studies.; CHR (chronic): Dose period is typically 12, 18, or 24 months (generally any dosing lasting a year or longer). Excludes developmental and neurological studies.; DEV (developmental): Gestational (in utero) dose period. Sacrificed prior to delivery.; MGR (multigenerational reproductive): Dose period begins in adolescent F0 males and females and continues until terminal generation. At least some of the litters deliver their pups, some may be sacrificed prior to delivery.; NEU (neurological): Study contains functional observation battery or other battery of behavioral testing that occurs during or after dosing. Pathology has specific interest in the brain (i.e. regions, morphology, biochemistry, et cetera). excludes developmental studies; DNT (developmental neurotoxicity): dose period occurs anytime during development (i.e. in utero, lactational, adolescent [after weaning, before adulthood]). Study contains functional observation battery or other battery of behavioral testing that occurs during or after dosing, typically during adulthood. Pathology has specific interest in the brain (i.e. regions, morphology, biochemistry, etc.)",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "studyTypeGuideline": {
-            "description": "Description that combines the study_type and guideline name for a study.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "studyYear": {
-            "type": "string"
-          },
-          "targetSite": {
-            "description": "A more specific description than effect_target. Can describe a specific tissue within an organ, type of cell, etc.",
-            "maxLength": 64,
-            "minLength": 0,
-            "type": "string"
-          },
-          "tbsKey": {
-            "description": "Date view of ToxRefDB data was created for API",
-            "format": "int64",
-            "type": "integer"
-          },
-          "tgComment": {
-            "description": "NULL if no additional comment needed; contains information that the extractor/curator found helpful in describing issues related to a treatment-group (e.g. animals dosed via capsule so concentration not reported, added recovery groups, etc.). ",
-            "maxLength": 1024,
-            "minLength": 0,
-            "type": "string"
-          },
-          "time": {
-            "description": "Numeric value associated with the duration of the exposure at which a particular effect was measured or observed, typically reported in hours, days, weeks, or months.",
-            "type": "string"
-          },
-          "timeUnit": {
-            "description": " Unit associated with the duration of the exposure at which a particular effect was measured or observed, typically reported in hours, days, weeks, or months.",
-            "maxLength": 64,
-            "minLength": 0,
-            "type": "string"
-          },
-          "treatmentRelated": {
-            "description": "Boolean description for an effect by dose treatment group. â€œTRUEâ€ indicates there was a statistically significant difference from the control group for the effect; â€œFALSEâ€ indicates there was no difference from control group. The highest dose level at which no significant observable adverse effects were observed corresponds to the no effect level (NEL). The lowest effect level (LEL) can be inferred by treatment related effects.",
-            "type": "string"
-          },
-          "vehicle": {
-            "description": "The media used in administration of the chemical.",
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "ToxRefData": {
         "description": "Export of all extracted dose-treatment group-effect information as well as doses not eliciting effects from ToxRefDB for the chemicals, studies, or study types listed in the input. Data from ToxRefDB is also summarized in ToxValDB, including inferred NEL and NOAEL effect levels based on the reported LEL and LOAEL, respectively.",
         "properties": {
@@ -2216,9 +1915,14 @@
     }
   },
   "info": {
+    "contact": {
+      "email": "",
+      "name": "",
+      "url": ""
+    },
     "description": "The CTX Hazard API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Hazard API provides programmtic access to hazard data through a set of endpoints.",
     "title": "Computational Toxicology and Exposure (CTX) APIs - CTX Hazard API",
-    "version": "1.1.1"
+    "version": "1.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3041,7 +2745,7 @@
         ],
         "summary": "Get effects data by DTXSID",
         "tags": [
-          "ToxRefDb Effects Resource"
+          "ToxRefDB Effects Resource"
         ]
       }
     },
@@ -3085,7 +2789,7 @@
         ],
         "summary": "Get effects data by Study ID",
         "tags": [
-          "ToxRefDb Effects Resource"
+          "ToxRefDB Effects Resource"
         ]
       }
     },
@@ -3138,7 +2842,7 @@
         ],
         "summary": "Get effects data by Study Type",
         "tags": [
-          "ToxRefDb Effects Resource"
+          "ToxRefDB Effects Resource"
         ]
       }
     },
@@ -3460,7 +3164,7 @@
             "api_key": []
           }
         ],
-        "summary": "Get all data by dtxsid and category",
+        "summary": "Get all data by DTXSID and category",
         "tags": [
           "ToxValDB Resource"
         ]
@@ -3613,7 +3317,7 @@
             "api_key": []
           }
         ],
-        "summary": "Get all toxval supercategories by dtxsid",
+        "summary": "Get all ToxVal supercategories by DTXSID",
         "tags": [
           "ToxValDB Resource"
         ]
@@ -3636,8 +3340,8 @@
       "name": "ToxValDB Cancer Summary Resource"
     },
     {
-      "description": "Collection of endpoints with genetoxicity data. This curated data is sourced from the US EPA's Toxicity Values Database (ToxValDB).",
-      "name": "ToxValDB Genetox Resource"
+      "description": "Endpoint with PPRTV data. A Provisional Peer-Reviewed Toxicity Value (PPRTV) is a toxicity value primarily derived for use in EPA's Superfund Program. PPRTVs are derived from a review of the relevant scientific literature using EPA methods, sources of data and guidance for value derivation. A link is available on the CompTox Chemicals Dashboard (CCD) Literature> PPRTV tab.",
+      "name": "PPRTV Resource"
     },
     {
       "description": "Collection of endpoints with skin sensitization and eye irritation data. This curated data is sourced from the US EPA's Toxicity Values Database (ToxValDB).",
@@ -3645,19 +3349,27 @@
     },
     {
       "description": "Collection of endpoints for guideline and guideline-like in vivo toxicity data curated in the US EPA's Toxicity Reference Database (ToxRefDB). This resource provides an export of all extracted dose-treatment group-effect information.",
-      "name": "ToxRefDb Effects Resource"
-    },
-    {
-      "description": "Collection of endpoints for guideline and guideline-like in vivo toxicity data curated in the US EPA's Toxicity Reference Database (ToxRefDB). This resource provides an export of all extracted dose-treatment group-effect information as well as doses not eliciting effects.",
-      "name": "ToxRefDB Data Resource"
+      "name": "ToxRefDB Effects Resource"
     },
     {
       "description": "Collection of endpoints for guideline and guideline-like in vivo toxicity data curated in the US EPA's Toxicity Reference Database (ToxRefDB). This resource provides an export of observations and endpoint observation status according to a relevant guideline profile.",
       "name": "ToxRefDB Observation Resource"
     },
     {
+      "description": "Endpoint with IRIS data. US EPA's Integrated Risk Information System (IRIS) assessments can cover a chemical, a group of related chemicals, or a complex mixture. IRIS assessments are an important source of toxicity information used by EPA, state and local health agencies, other federal agencies, and international health organizations. A link is available on the CompTox Chemicals Dashboard (CCD) Literature> IRIS tab.",
+      "name": "IRIS Resource"
+    },
+    {
+      "description": "Collection of endpoints with genetoxicity data. This curated data is sourced from the US EPA's Toxicity Values Database (ToxValDB).",
+      "name": "ToxValDB Genetox Resource"
+    },
+    {
       "description": "Collection of endpoints for guideline and guideline-like in vivo toxicity data curated in the US EPA's Toxicity Reference Database (ToxRefDB). This resource provides study-chemical coverage summary information.",
       "name": "ToxRefDB Summary Resource"
+    },
+    {
+      "description": "Collection of endpoints for guideline and guideline-like in vivo toxicity data curated in the US EPA's Toxicity Reference Database (ToxRefDB). This resource provides an export of all extracted dose-treatment group-effect information as well as doses not eliciting effects.",
+      "name": "ToxRefDB Data Resource"
     },
     {
       "description": "Endpoint for in-vitro to in-vivo extrapolation (IVIVE) to predict a chemical's Absorption, Distribution, Metabolism, and Excretion (ADME) properties as provided on the CompTox Chemicals Dashboard's ADME>IVIVE tab",
@@ -3666,14 +3378,6 @@
     {
       "description": "Endpoint used by the populate CompTox Chemicals Dashboard (CCD) Literature> EPA HAWC tab. Health Assessment Workspace Collaborative (HAWC) is an interactive, expert-driven, content management system for human health assessments that is intended to promote transparency, data usability, and understanding of the data and decisions supporting an environmental and human health assessment. Links will be only be available for public assessments in HAWC.",
       "name": "HAWC Resource"
-    },
-    {
-      "description": "Endpoint with IRIS data. US EPA's Integrated Risk Information System (IRIS) assessments can cover a chemical, a group of related chemicals, or a complex mixture. IRIS assessments are an important source of toxicity information used by EPA, state and local health agencies, other federal agencies, and international health organizations. A link is available on the CompTox Chemicals Dashboard (CCD) Literature> IRIS tab.",
-      "name": "IRIS Resource"
-    },
-    {
-      "description": "Endpoint with PPRTV data. A Provisional Peer-Reviewed Toxicity Value (PPRTV) is a toxicity value primarily derived for use in EPA's Superfund Program. PPRTVs are derived from a review of the relevant scientific literature using EPA methods, sources of data and guidance for value derivation. A link is available on the CompTox Chemicals Dashboard (CCD) Literature> PPRTV tab.",
-      "name": "PPRTV Resource"
     }
   ]
 }
