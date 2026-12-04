@@ -756,9 +756,13 @@
             "type": "string"
           },
           "geneSymbol": {
+            "deprecated": true,
             "type": "string"
           },
           "multiConcActives": {
+            "type": "string"
+          },
+          "officialSymbol": {
             "type": "string"
           },
           "singleConcActive": {
@@ -1151,6 +1155,10 @@
             "type": "string"
           },
           "geneSymbol": {
+            "deprecated": true,
+            "type": "string"
+          },
+          "officialSymbol": {
             "type": "string"
           },
           "serviceEntrezGeneId": {
@@ -1353,6 +1361,7 @@
             "type": "string"
           },
           "geneSymbol": {
+            "deprecated": true,
             "type": "string"
           },
           "officialFullName": {
@@ -1668,9 +1677,14 @@
     }
   },
   "info": {
-    "description": "The CTX Bioactivity API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Bioactivity API provides programmtic access to bioactivity data through a set of endpoints.",
+    "contact": {
+      "email": "",
+      "name": "",
+      "url": ""
+    },
+    "description": "The CTX Bioactivity API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Bioactivity API provides programmatic access to bioactivity data through a set of endpoints.",
     "title": "Computational Toxicology and Exposure (CTX) APIs - CTX Bioactivity API",
-    "version": "1.1.1"
+    "version": "1.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1994,7 +2008,7 @@
               }
             }
           },
-          "description": "JSON array of DSSTox Substance Identifiers",
+          "description": "JSON array of ToxCast assay component endpoint IDs (AEIDs)",
           "required": true
         },
         "responses": {
@@ -3178,28 +3192,28 @@
   ],
   "tags": [
     {
-      "description": "Collection of endpoints for assay annotations. Annotations describe who conducted the assay, what platform was used, what was being measured (raw readout), and how the measurement was interpreted (normalized component data). Assay annotations facilitate data interpretation by allowing users to flexibly aggregate and differentiate processed data. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
-      "name": "Bioactivity Assay Resource"
-    },
-    {
-      "description": "Collection of endpoints with multiple-concentration targeted bioactivity screening data. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
-      "name": "Bioactivity Data Resource"
+      "description": "Endpoint for Analytical QC data to inform the chemical's applicability domain for in vitro screening at the sample and substance level. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
+      "name": "Analytical QC Resource"
     },
     {
       "description": "Collection of endpoints for prediction results from ToxCast bioactivity models. The publications associated with the ToxCast Pathway Models are: 1) ESTROGEN: As described in Browne, et al (2015) DOI: 10.1021/acs.est.5b02641 and presented to December 2014 FIFRA SAP under EPA-HQ-OPP-2014-0614. 2) ANDROGEN: As described in Kleinstreuer et al (2017) 10.1021/acs.chemrestox.6b00347 and presented to November 2017 FIFRA SAP under EPA-HQ-OPP-2017-0214.",
       "name": "Bioactivity Model Resource"
     },
     {
-      "description": "Endpoint for Analytical QC data to inform the chemical's applicability domain for in vitro screening at the sample and substance level. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
-      "name": "Analytical QC Resource"
-    },
-    {
-      "description": "Collection of endpoints for searching by assay name. Search string options include starts-with, exact, or contains.",
-      "name": "Assay Name Search Resource"
+      "description": "Collection of endpoints for assay annotations. Annotations describe who conducted the assay, what platform was used, what was being measured (raw readout), and how the measurement was interpreted (normalized component data). Assay annotations facilitate data interpretation by allowing users to flexibly aggregate and differentiate processed data. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
+      "name": "Bioactivity Assay Resource"
     },
     {
       "description": "Collection of endpoints used to populate CompTox Chemicals Dashboard (CCD) Adverse Outcome Pathway (AOP) and Key Event (KE) links within the ToxCast Summary Grid. Curated mappings of AOPs and KEs for individual ToxCast assay endpoints are made available in ToxCast's invitrodb.",
       "name": "CCD AOP Data Resource"
+    },
+    {
+      "description": "Collection of endpoints with multiple-concentration targeted bioactivity screening data. These curated data sourced from US EPA's Toxicity Forecaster (ToxCast) invitrodb.",
+      "name": "Bioactivity Data Resource"
+    },
+    {
+      "description": "Collection of endpoints for searching by assay name. Search string options include starts-with, exact, or contains.",
+      "name": "Assay Name Search Resource"
     }
   ]
 }
