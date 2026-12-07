@@ -115,8 +115,9 @@ Offline checks for the specmill-maintained portion of the client, on every pull
 request, pushes to `main` and `integration`, and manual dispatch.
 
 - Uses the `setup-specmill` action (`.github/actions/setup-specmill`), shared
-  by every workflow that needs specmill. It reads the revision from
-  `dev/specmill-lock.json`, checks out that commit, installs its dependencies,
+  by every workflow that needs specmill. It reads the release tag
+  (`source_tag`) from `dev/specmill-lock.json`, checks out that release, fails
+  if the tag no longer points to the locked `source_commit`, installs its dependencies,
   verifies its archive checksum and namespace provenance, and installs Air
   0.11.0, the formatter pinned in `specmill.yml`. Bumping the lock needs no
   workflow edits.

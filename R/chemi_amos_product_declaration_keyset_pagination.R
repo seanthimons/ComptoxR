@@ -15,6 +15,12 @@
 #' }
 # Generated with specmill; do not edit by hand.
 chemi_amos_product_declaration_keyset_pagination <- function(limit, cursor = NULL, all_pages = TRUE, max_pages = 100L) {
+  .api_validation$parameter_values(
+    base::list("cursor" = cursor),
+    list(cursor = list(type = "string", description = "cursor")),
+    .api_validation$body_value,
+    c(cursor = "client")
+  )
   params <- base::list("limit" = limit, "cursor" = cursor)
   if (!base::is.logical(all_pages) || base::length(all_pages) != 1L || base::is.na(all_pages)) {
     base::stop("all_pages must be TRUE or FALSE", call. = FALSE)
