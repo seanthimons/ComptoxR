@@ -1,7 +1,7 @@
 Package: ComptoxR
 Title: Wrappers and Functions for Accessing USEPA CompTox Chemical
     Dashboard and Other Products
-Version: 4.0.9
+Version: 4.0.10
 Authors@R: 
     person("Sean", "Thimons",
     email = "thimons.sean@epa.gov",
@@ -78,5 +78,5 @@ Suggests:
     withr
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 VignetteBuilder: knitr
