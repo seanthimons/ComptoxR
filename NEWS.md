@@ -2,7 +2,9 @@
 
 # ComptoxR NEWS
 
-## Unreleased
+## v4.0.10 (2026-12-08)
+
+#### Release notes
 
 - Generated wrappers now send whole-number arguments as exact digits
   (`3000000000`, not `3e+09`) in query strings, paths and form bodies.
@@ -10,6 +12,21 @@
   connect timeout still applies, instead of a generic connection error.
 - The Specmill toolkit is pinned to the v0.5.4 release. Pin bumps and CI now
   accept only Specmill release tags, not bare commits.
+
+<!-- end release notes -->
+
+#### Other changes
+
+- bump version to 4.0.10 \[skip ci\]
+  ([d598ad0](https://github.com/seanthimons/ComptoxR/tree/d598ad0e8c82704e10ad9e08af103c38d06f88ef))
+- pin specmill v0.5.4 release; release-tag-only pins in bump and CI
+  (#410)
+  ([fc0b63c](https://github.com/seanthimons/ComptoxR/tree/fc0b63c275f67464fb6b834cb25fd0df9ad57efb))
+- remove unused dev scripts and stale ignore rules (#408)
+  ([6018781](https://github.com/seanthimons/ComptoxR/tree/6018781e475bedf5f8fc1112ff67082a4870a32e))
+
+Full set of changes:
+[`v4.0.9...v4.0.10`](https://github.com/seanthimons/ComptoxR/compare/v4.0.9...v4.0.10)
 
 ## v4.0.9 (2026-11-27)
 
@@ -24,6 +41,11 @@
 
 - restore CTS metabolizer endpoints (#406)
   ([791dd6b](https://github.com/seanthimons/ComptoxR/tree/791dd6b01d49936e52b33997f719b3d635da2512))
+
+#### Docs
+
+- update NEWS.md for v4.0.9 \[skip ci\]
+  ([951a852](https://github.com/seanthimons/ComptoxR/tree/951a85243eac43f8e2e59a359cffe40aa647f7cc))
 
 #### Other changes
 
