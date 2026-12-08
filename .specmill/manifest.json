@@ -46,11 +46,11 @@
       "operations": "chemi_amos POST /api/amos/all_similarities_by_dtxsid/"
     },
     "R/chemi_amos_analytical_qc_keyset_pagination.R": {
-      "hash": "c00c7a6ff7fbf5ab0713c06e92f0a9950f2f736723591242815e8e2d4654f4c3",
+      "hash": "0dafe4b7951d9d44ee0e2ae8c8bef9860f3af23aae81151dd097ce8e0a55446e",
       "operations": "chemi_amos GET /api/amos/analytical_qc_keyset_pagination/{limit}"
     },
     "R/chemi_amos_analytical_qc_keyset_pagination_bulk.R": {
-      "hash": "9b198111519fc7c981e61bcce70a8965a76f7637d745f37264c5763e11bc52bb",
+      "hash": "99d408553743c6ed661d219bd38bdfd7ed1a6edd8cbc0413e98f073eaf45d3cd",
       "operations": "chemi_amos POST /api/amos/analytical_qc_keyset_pagination/{limit}"
     },
     "R/chemi_amos_count_substances_in_ids.R": {
@@ -70,11 +70,11 @@
       "operations": "chemi_amos POST /api/amos/entropy_similarity/"
     },
     "R/chemi_amos_fact_sheet_keyset_pagination.R": {
-      "hash": "27be57f2cad2730575293b666707f655f11a2699d511cf8468344b06a8dab3a8",
+      "hash": "568f2569a7236dfa25c8c038a576cfa0d509d86e29c7c7eb3c84054d7abd179d",
       "operations": "chemi_amos GET /api/amos/fact_sheet_keyset_pagination/{limit}"
     },
     "R/chemi_amos_fact_sheet_keyset_pagination_bulk.R": {
-      "hash": "5b7fb658e7d78f228767dd5935511215eefa924941441edba7e0943d3aec7bf5",
+      "hash": "f4366e1c18cb01090f7b62a5d1f55ba2efa3fcc2568c73e19d4d0a2619b433fc",
       "operations": "chemi_amos POST /api/amos/fact_sheet_keyset_pagination/{limit}"
     },
     "R/chemi_amos_find_dtxsids.R": {
@@ -194,11 +194,11 @@
       "operations": "chemi_amos POST /api/amos/max_similarity_by_dtxsid/"
     },
     "R/chemi_amos_method_keyset_pagination.R": {
-      "hash": "df72d716da962587edf62864480c8c0c6c8c9c491b6223eb25ccc390142e2cf3",
+      "hash": "a069d4839da44a6d2beaaaf8b605614a5ed384c130d46cae36fdc44e23c2da8e",
       "operations": "chemi_amos GET /api/amos/method_keyset_pagination/{limit}"
     },
     "R/chemi_amos_method_keyset_pagination_bulk.R": {
-      "hash": "0abb6f978481d6a4a7bdddbf52f192a171bfd8122b6c553680a2f65b06d7c7f1",
+      "hash": "3c441473bfbea60b0e2061f80d6d75980b96858fc3fcd4c2d0be97236b6d7414",
       "operations": "chemi_amos POST /api/amos/method_keyset_pagination/{limit}"
     },
     "R/chemi_amos_method_with_spectra.R": {
@@ -210,11 +210,11 @@
       "operations": "chemi_amos POST /api/amos/next_level_classification/"
     },
     "R/chemi_amos_product_declaration_keyset_pagination.R": {
-      "hash": "9df7547c653f4c92b1a0ef877c1b04f662c4302149e4bccecc6e695cb3f89d9e",
+      "hash": "5eb93629e5a6049c8ac8a0b863652b46b709dc9bab02c7f053a792425cdd1783",
       "operations": "chemi_amos GET /api/amos/product_declaration_keyset_pagination/{limit}"
     },
     "R/chemi_amos_product_declaration_keyset_pagination_bulk.R": {
-      "hash": "47018aa8bc058a944abd13d11732079a75e22a009e342f1e9c3e83d03f57c1a5",
+      "hash": "f8159cff8abeb7603c60448ce72d6aef950af9fdbebf902aabe1f1aa3bcab8a6",
       "operations": "chemi_amos POST /api/amos/product_declaration_keyset_pagination/{limit}"
     },
     "R/chemi_amos_record_counts_by_dtxsid.R": {
@@ -238,11 +238,11 @@
       "operations": "chemi_amos GET /api/amos/release_notes"
     },
     "R/chemi_amos_safety_data_sheet_keyset_pagination.R": {
-      "hash": "8cdfd4b3b1b645462571133dd34f9404d526f1712ead1b5afc829a0153f38e84",
+      "hash": "b19e8c4f74ca5c65558aa02d21797ce0e6a7a7785aa7284f0f4aa775b5c5ed09",
       "operations": "chemi_amos GET /api/amos/safety_data_sheet_keyset_pagination/{limit}"
     },
     "R/chemi_amos_safety_data_sheet_keyset_pagination_bulk.R": {
-      "hash": "a4e0e60b88816b12b4f0cfa191aef0428f202f7c437aad044d311dc253f70752",
+      "hash": "bd51f8b84070d8b1a272526e81fae5a76a778b40c9e41c250083d451390b8d53",
       "operations": "chemi_amos POST /api/amos/safety_data_sheet_keyset_pagination/{limit}"
     },
     "R/chemi_amos_search.R": {
@@ -2804,7 +2804,7 @@
       "operations": "epi_suite POST /api/submit/batch"
     }
   },
-  "toolkit_version": "0.5.1",
+  "toolkit_version": "0.5.4",
   "inputs": {
     "DESCRIPTION": "e8d1b0fbe945024d739ffb0a6eed92ada355e855a37f0c8323b170b9b9fa50ee",
     "LICENSE": "83456c4041c4825259753d7261e209c8e8a2f279eb4657cc946538a155274e7e",
@@ -2823,14 +2823,14 @@
     "R/chemi_amnb_nate_version.R": "d23471a2f8650476e366c861be4c9c15c7640d719579c1412a2f3d5247ca9d86",
     "R/chemi_amos_additional_sources_for_substance.R": "5e72d0c99ab02724a7855629ff9b0ca8dfaf0d269e5188c17ac4ce1ba726ca11",
     "R/chemi_amos_all_similarities_by_dtxsid.R": "390153b40bcd633a1834452c0a5c263175b5a3020cfe9d8832ca66a2a9716880",
-    "R/chemi_amos_analytical_qc_keyset_pagination.R": "c00c7a6ff7fbf5ab0713c06e92f0a9950f2f736723591242815e8e2d4654f4c3",
-    "R/chemi_amos_analytical_qc_keyset_pagination_bulk.R": "9b198111519fc7c981e61bcce70a8965a76f7637d745f37264c5763e11bc52bb",
+    "R/chemi_amos_analytical_qc_keyset_pagination.R": "0dafe4b7951d9d44ee0e2ae8c8bef9860f3af23aae81151dd097ce8e0a55446e",
+    "R/chemi_amos_analytical_qc_keyset_pagination_bulk.R": "99d408553743c6ed661d219bd38bdfd7ed1a6edd8cbc0413e98f073eaf45d3cd",
     "R/chemi_amos_count_substances_in_ids.R": "e8faa9c791d8ce4a002613985d26912ebb8a0287b3a5cb96579fbe229a1f3645",
     "R/chemi_amos_database_summary.R": "cd5196517845ca5100e54ed50f4324dbcb0d79193f3dba6da7e743650116e57d",
     "R/chemi_amos_dtxsids_from_functional_use.R": "14a5effa59ae4f48e52fb3b0677e1b9c8c3e05cd6f163a17298d80c120563cff",
     "R/chemi_amos_entropy_similarity.R": "5c15ca66dcedf741cac46e9aab289a08f8e6d1b45c5228c46afb30f4426377d8",
-    "R/chemi_amos_fact_sheet_keyset_pagination.R": "27be57f2cad2730575293b666707f655f11a2699d511cf8468344b06a8dab3a8",
-    "R/chemi_amos_fact_sheet_keyset_pagination_bulk.R": "5b7fb658e7d78f228767dd5935511215eefa924941441edba7e0943d3aec7bf5",
+    "R/chemi_amos_fact_sheet_keyset_pagination.R": "568f2569a7236dfa25c8c038a576cfa0d509d86e29c7c7eb3c84054d7abd179d",
+    "R/chemi_amos_fact_sheet_keyset_pagination_bulk.R": "f4366e1c18cb01090f7b62a5d1f55ba2efa3fcc2568c73e19d4d0a2619b433fc",
     "R/chemi_amos_find_dtxsids.R": "baf243e185b42a9bd552c8478624d770c51570198b2dc4f7d312e010133c8694",
     "R/chemi_amos_formula_search.R": "2f06cbada3e7e97d814afb4d7c0df4e2b084377b8ac0efaa5e4dd710fe83e31c",
     "R/chemi_amos_functional_class_search.R": "0292fdca5b516d442dd4ddec40ccc04bace8c8b1f28a772511b601a19c93f796",
@@ -2860,19 +2860,19 @@
     "R/chemi_amos_mass_spectra_for_substances.R": "ab3e0b0012f7fdb0c4fc199e5bc539a2a56b4a30c31b31d7adcd3e2f2d876055",
     "R/chemi_amos_mass_spectrum_similarity_search.R": "4cef58a2f6e6628bf6c911bfe87fbcc25b95981cc28cae2e1385ebfcc43300a1",
     "R/chemi_amos_max_similarity_by_dtxsid.R": "352495190055f4c97e56d02cf7c3560a0be5ec235a9857a894d65e69a2c2171b",
-    "R/chemi_amos_method_keyset_pagination.R": "df72d716da962587edf62864480c8c0c6c8c9c491b6223eb25ccc390142e2cf3",
-    "R/chemi_amos_method_keyset_pagination_bulk.R": "0abb6f978481d6a4a7bdddbf52f192a171bfd8122b6c553680a2f65b06d7c7f1",
+    "R/chemi_amos_method_keyset_pagination.R": "a069d4839da44a6d2beaaaf8b605614a5ed384c130d46cae36fdc44e23c2da8e",
+    "R/chemi_amos_method_keyset_pagination_bulk.R": "3c441473bfbea60b0e2061f80d6d75980b96858fc3fcd4c2d0be97236b6d7414",
     "R/chemi_amos_method_with_spectra.R": "a5b39ae387c62bf59d418085ddbe1172e95e3bc5733c3cae1a6b35cebd55cd99",
     "R/chemi_amos_next_level_classification.R": "3253dfb01402bb494cb44826e374c3fe14ed72f091fd3b82f563367fbdb49375",
-    "R/chemi_amos_product_declaration_keyset_pagination.R": "9df7547c653f4c92b1a0ef877c1b04f662c4302149e4bccecc6e695cb3f89d9e",
-    "R/chemi_amos_product_declaration_keyset_pagination_bulk.R": "47018aa8bc058a944abd13d11732079a75e22a009e342f1e9c3e83d03f57c1a5",
+    "R/chemi_amos_product_declaration_keyset_pagination.R": "5eb93629e5a6049c8ac8a0b863652b46b709dc9bab02c7f053a792425cdd1783",
+    "R/chemi_amos_product_declaration_keyset_pagination_bulk.R": "f8159cff8abeb7603c60448ce72d6aef950af9fdbebf902aabe1f1aa3bcab8a6",
     "R/chemi_amos_record_counts_by_dtxsid.R": "e83a8ee374bad5e28e839b4a175cb906cc7853cf4bfc3ec7b32619d3482b0314",
     "R/chemi_amos_record_id_search.R": "92d58f244347c3bc34cd6251583c5f5bf2a6ad5e558979866a1edfff3cd8be5f",
     "R/chemi_amos_record_ids_for_substance.R": "16c12a00c65169c40067a81d3073aed7f7dfcd2009a51fe4ce1d4a1090e5e0bb",
     "R/chemi_amos_record_type_count.R": "76ce705ea35d00804d5035c4b653bf00e6297f8557a565caeab79be608b63270",
     "R/chemi_amos_release_notes.R": "c4fe099ffed008a326d667f9cc1508d49697d1c2816ce83fa14931a20ccd1940",
-    "R/chemi_amos_safety_data_sheet_keyset_pagination.R": "8cdfd4b3b1b645462571133dd34f9404d526f1712ead1b5afc829a0153f38e84",
-    "R/chemi_amos_safety_data_sheet_keyset_pagination_bulk.R": "a4e0e60b88816b12b4f0cfa191aef0428f202f7c437aad044d311dc253f70752",
+    "R/chemi_amos_safety_data_sheet_keyset_pagination.R": "b19e8c4f74ca5c65558aa02d21797ce0e6a7a7785aa7284f0f4aa775b5c5ed09",
+    "R/chemi_amos_safety_data_sheet_keyset_pagination_bulk.R": "bd51f8b84070d8b1a272526e81fae5a76a778b40c9e41c250083d451390b8d53",
     "R/chemi_amos_search.R": "e353528475fd0af83796c3121276a98e32724c40e0760f3fa965557117ef6300",
     "R/chemi_amos_search_by_text.R": "3288ee302a91aed47f4762686504c393b2676e0c3a4aaa4b26862ed62eb72ada",
     "R/chemi_amos_spectral_entropy.R": "b1a0cc26dfcf963f60c1c48d09d4840212d0d742305b42b99ee10c0cee164ec8",
@@ -3318,7 +3318,7 @@
     "R/utils-pipe.R": "46373367178015c987248669ea7eeb34d4f52598e1ef5ea4ecb1351c75091312",
     "R/z_db_download.R": "9a268696141778e16af30ed29e09dbb082865ab72f322660140d1af7b1fda635",
     "R/z_db_version.R": "f34b732382e83a54511c618936f6aa8022e3c727848a4703f79b842b53aa524c",
-    "R/z_specmill_request.R": "5e21cd8155ad256ca624c3d3fa6fcdc471d7b6b21c4e0906c4876e67844ea004",
+    "R/z_specmill_request.R": "0ee644214c2412c44f5914bbca3c6584a74629b01d26cbfd1598f19506b37b42",
     "R/zzz.R": "a628493e9af42826cac0028532c5140d3893d93c2967dd1859d97aa60792fd5e",
     "air.toml": "d6ee1db1e3257f56a52795e1977a9967c92dce2a2b93eb4e6ab884377539a4e1",
     "apis/chemi_alerts.yml": "4302e74fa6cf7ae7d627428b153e3970be218009259041a13eece8b040e64a52",

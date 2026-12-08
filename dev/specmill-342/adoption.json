@@ -78,21 +78,22 @@
     "pagination_results_sha256": "627e5081d4c6e8d7d5749d9bb650d4ed03166381d41a91cd9702c6121127249e"
   },
   "current_adoption": {
-    "reviewed_at": "2026-11-25",
-    "base_commit": "0d6cd1d04ed6571a476a986a66ccda1759076885",
+    "reviewed_at": "2026-12-06",
+    "base_commit": "6018781e475bedf5f8fc1112ff67082a4870a32e",
     "toolkit": {
       "package": "specmill",
-      "version": "0.5.1",
-      "source_commit": "0f67428f2681f24db98b2166d2e7ed44ea5a3940",
-      "source_archive_sha256": "2a3fdfd03aa43af3014e802ce80df1a48c23a7b79e2b3f5b8676cc9d72562d1d",
+      "version": "0.5.4",
+      "source_commit": "56c7ba6680f7dc3f25de21304c93e51f0eb188b9",
+      "source_archive_sha256": "75dfecfebf653b79642e0fa4588a88a4d3b2fa3c3edf1b952ca0949702af0813",
       "source_repository": "https://github.com/seanthimons/specmill",
-      "archive_format": "git archive --format=tar <source_commit>"
+      "archive_format": "git archive --format=tar <source_commit>",
+      "source_tag": "v0.5.4"
     },
     "adopted_sha256": {
-      "R/z_specmill_request.R": "a8dd447919e0832023e1daf0bb0a4737cede7571ebec8332cffea4078178cf07",
+      "R/z_specmill_request.R": "9c07103df0ea78396c50657cc12ca1f53287b7c6c8bf0cae987b754eb40a1b3e",
       "dev/specmill-342/emit.R": "5efd784c037ad6d708ab96047127be7148e3df58ee64ff5b22168b2e0c41816b"
     },
-    "review": "specmill v0.5.1 for runtime batch concurrency (#401)",
+    "review": "v0.5.4 release: contact fix + integer cursors (#344)",
     "facades_retired": [
       "generic_request",
       "generic_chemi_request",
@@ -653,6 +654,29 @@
         "dev/specmill-342/emit.R": "5efd784c037ad6d708ab96047127be7148e3df58ee64ff5b22168b2e0c41816b"
       },
       "review": "Specmill 0.4.0 scaffold emission; helper output unchanged.",
+      "facades_retired": [
+        "generic_request",
+        "generic_chemi_request",
+        "generic_search_request",
+        "generic_pubchem_request"
+      ]
+    },
+    {
+      "reviewed_at": "2026-11-25",
+      "base_commit": "0d6cd1d04ed6571a476a986a66ccda1759076885",
+      "toolkit": {
+        "package": "specmill",
+        "version": "0.5.1",
+        "source_commit": "0f67428f2681f24db98b2166d2e7ed44ea5a3940",
+        "source_archive_sha256": "2a3fdfd03aa43af3014e802ce80df1a48c23a7b79e2b3f5b8676cc9d72562d1d",
+        "source_repository": "https://github.com/seanthimons/specmill",
+        "archive_format": "git archive --format=tar <source_commit>"
+      },
+      "adopted_sha256": {
+        "R/z_specmill_request.R": "a8dd447919e0832023e1daf0bb0a4737cede7571ebec8332cffea4078178cf07",
+        "dev/specmill-342/emit.R": "5efd784c037ad6d708ab96047127be7148e3df58ee64ff5b22168b2e0c41816b"
+      },
+      "review": "specmill v0.5.1 for runtime batch concurrency (#401)",
       "facades_retired": [
         "generic_request",
         "generic_chemi_request",

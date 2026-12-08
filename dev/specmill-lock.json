@@ -1,8 +1,9 @@
 {
   "package": "specmill",
-  "version": "0.5.1",
-  "source_commit": "0f67428f2681f24db98b2166d2e7ed44ea5a3940",
-  "source_archive_sha256": "2a3fdfd03aa43af3014e802ce80df1a48c23a7b79e2b3f5b8676cc9d72562d1d",
+  "version": "0.5.4",
+  "source_commit": "56c7ba6680f7dc3f25de21304c93e51f0eb188b9",
+  "source_archive_sha256": "75dfecfebf653b79642e0fa4588a88a4d3b2fa3c3edf1b952ca0949702af0813",
   "source_repository": "https://github.com/seanthimons/specmill",
-  "archive_format": "git archive --format=tar <source_commit>"
+  "archive_format": "git archive --format=tar <source_commit>",
+  "source_tag": "v0.5.4"
 }

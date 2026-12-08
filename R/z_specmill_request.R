@@ -83,6 +83,8 @@
   if (valid_url) valid_url <- !base::is.null(base::tryCatch(curl::curl_parse_url(base_url), error = function(e) NULL)) &&
     !base::grepl(':0$', base::sub('^https?://([^/]+).*$', '\\1', base_url))
   if (!valid_url) call_error('base_url must be absolute HTTP(S) without credentials, query, fragment, or unresolved variables')
+  # as.character() writes whole doubles such as 3e9 as '3e+09'; send exact digits.
+  wire_text <- function(x) if (base::is.numeric(x) && base::length(x) == 1L && base::is.finite(x) && x == base::trunc(x)) base::sprintf('%.0f', x + 0) else base::as.character(x)
   encode_parameter <- function(value, p) {
     if (base::is.null(value)) {
       if (base::isTRUE(p$required)) base::stop('Required parameter: ', p$name)
@@ -99,7 +101,7 @@
         string = base::is.character(x), boolean = base::is.logical(x),
         number = base::is.numeric(x), integer = base::is.numeric(x) && x == base::trunc(x), FALSE), base::logical(1)))
       if (!valid) base::stop('Parameter must contain finite, non-null scalars of its declared type: ', p$name)
-      if (base::is.logical(x)) if (x) 'true' else 'false' else base::as.character(x)
+      if (base::is.logical(x)) if (x) 'true' else 'false' else wire_text(x)
     }
     if (base::is.object(value) || !base::is.null(base::dim(value))) base::stop('Parameter must be a plain vector or list: ', p$name)
     keys <- base::names(value)
@@ -182,7 +184,7 @@
     if (base::length(body) > batch$max_items) base::stop('Batch exceeds max_items (', batch$max_items, '); split the input into smaller requests')
   }
   for (name in base::names(path_params)) {
-    path <- base::gsub(base::paste0('{', name, '}'), utils::URLencode(base::as.character(path_params[[name]]), reserved = TRUE), path, fixed = TRUE)
+    path <- base::gsub(base::paste0('{', name, '}'), utils::URLencode(wire_text(path_params[[name]]), reserved = TRUE), path, fixed = TRUE)
   }
   request <- httr2::request(base_url)
   request <- httr2::req_method(request, method)
@@ -233,7 +235,7 @@
         content_type <- enc$contentType
         if (base::is.null(content_type)) content_type <- if (base::identical(item$format, 'binary')) 'application/octet-stream' else if (base::identical(item$type, 'object')) 'application/json' else 'text/plain'
         scalar <- function(x) {
-          if (base::is.logical(x)) { if (x) 'true' else 'false' } else base::as.character(x)
+          if (base::is.logical(x)) { if (x) 'true' else 'false' } else wire_text(x)
         }
         if (array && !base::is.null(enc$collection_format) && enc$collection_format != 'multi') {
           delimiter <- base::switch(enc$collection_format, csv = ',', ssv = ' ', tsv = '\t', pipes = '|')
@@ -740,11 +742,11 @@
 #' @param parameter Exact public argument name or nested character-vector argument path.
 #' @param size_parameter Exact argument name or nested path for the page size.
 #' @param page_size Positive integer requested page size.
-#' @param start Initial page/offset integer, or initial opaque cursor string or NULL.
+#' @param start Initial page/offset integer, or initial opaque cursor string, number or NULL.
 #' @param items Batch inputs, or an explicit response collection extractor for pagination.
 #' @param max_pages Positive integer call bound, default 100.
 #' @param max_items Optional positive integer retained-item bound; NULL means no item cap.
-#' @param next_cursor Function extracting an opaque next cursor string or NULL.
+#' @param next_cursor Function extracting an opaque next cursor string, number or NULL.
 #' @param completed Optional function of response and state selecting metadata completion.
 #' @param advance Optional function of response, position and page_size returning the next position.
 #' @param stop_on_short Whether a short page signals completion, default FALSE.
@@ -800,7 +802,7 @@
         if (!base::is.function(next_cursor)) {
             base::stop("cursor mode requires next_cursor")
         }
-        .ct_request_pagination_token(start)
+        .ct_request_pagination_token(start, numeric = TRUE)
         if (base::is.null(size_parameter) != base::is.null(page_size)) {
             base::stop("Supply size_parameter and page_size together")
         }
@@ -894,8 +896,13 @@
     requests <- 0
     position <- start
     seen <- base::new.env(hash = TRUE, parent = base::emptyenv())
+    cursor_key <- function(value) {
+        digest::digest(if (base::is.numeric(value))
+            base::as.double(value)
+        else value, algo = "sha256")
+    }
     if (cursor && !base::is.null(start) && base::nzchar(start)) {
-        seen[[digest::digest(start, algo = "sha256")]] <- TRUE
+        seen[[cursor_key(start)]] <- TRUE
     }
     repeat {
         args <- set_path(args, parameter, position)
@@ -973,12 +980,12 @@
         }
         if (cursor) {
             position <- next_cursor(response)
-            .ct_request_pagination_token(position)
+            .ct_request_pagination_token(position, numeric = TRUE)
             if (base::is.null(position) || !base::nzchar(position)) {
                 reason <- "no_next_cursor"
                 break
             }
-            key <- digest::digest(position, algo = "sha256")
+            key <- cursor_key(position)
             if (base::exists(key, envir = seen, inherits = FALSE)) {
                 base::stop("Repeated pagination cursor or link")
             }
@@ -1007,10 +1014,15 @@
     else format(result)
 }
 
-.ct_request_pagination_token <- function(value) {
+.ct_request_pagination_token <- function(value, numeric = FALSE) {
+    if (numeric && base::is.numeric(value) && base::length(value) == 1L && base::is.finite(value)) {
+        return(base::invisible(value))
+    }
     if (!base::is.null(value) && (!base::is.character(value) || base::length(value) !=
         1L || base::is.na(value))) {
-        base::stop("Pagination cursor or link must be NULL or a single non-missing string")
+        base::stop("Pagination cursor or link must be NULL or a single non-missing string",
+            if (numeric)
+                " or finite number")
     }
     base::invisible(value)
 }

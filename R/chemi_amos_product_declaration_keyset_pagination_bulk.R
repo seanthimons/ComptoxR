@@ -36,6 +36,12 @@ chemi_amos_product_declaration_keyset_pagination_bulk <- function(
   all_pages = TRUE,
   max_pages = 100L
 ) {
+  .api_validation$parameter_values(
+    base::list("cursor" = cursor),
+    list(cursor = list(type = "string", description = "cursor")),
+    .api_validation$body_value,
+    c(cursor = "client")
+  )
   params <- base::list(
     "limit" = limit,
     "cursor" = cursor,

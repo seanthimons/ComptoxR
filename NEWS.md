@@ -2,6 +2,15 @@
 
 # ComptoxR NEWS
 
+## Unreleased
+
+- Generated wrappers now send whole-number arguments as exact digits
+  (`3000000000`, not `3e+09`) in query strings, paths and form bodies.
+- With `timeout = Inf`, a request that cannot connect now says that curl's
+  connect timeout still applies, instead of a generic connection error.
+- The Specmill toolkit is pinned to the v0.5.4 release. Pin bumps and CI now
+  accept only Specmill release tags, not bare commits.
+
 ## v4.0.9 (2026-11-27)
 
 #### Release notes
