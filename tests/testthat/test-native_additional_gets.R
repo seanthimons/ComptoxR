@@ -1,3 +1,25 @@
+test_that("OPSIN accepts unquoted identifiers labelled as JSON and preserves HTTP errors", {
+  withr::local_envvar(ctx_api_key = "local-ctx-key")
+  status <- 200L
+  body <- ""
+  local_mocked_bindings(req_perform = function(req, ...) {
+    httr2::response(status_code = status, headers = list(`Content-Type` = "application/json"),
+      body = charToRaw(body))
+  }, .package = "httr2")
+
+  expect_null(ct_chemical_opsin_to_inchi("no match"))
+  body <- "InChI=1/C2H5NO/c1-2(3)4/h1H3,(H2,3,4)/f/h3H2"
+  expect_identical(ct_chemical_opsin_to_inchi("acetamide"), body)
+  body <- "DLFVBJFMPXGRIB-UHFFFAOYSA-N"
+  expect_identical(ct_chemical_opsin_to_inchikey("acetamide"), body)
+  body <- "C(C)(=O)N"
+  expect_identical(ct_chemical_opsin_to_smiles("acetamide"), body)
+  body <- '"C(C)(=O)N"'
+  expect_identical(ct_chemical_opsin_to_smiles("acetamide"), "C(C)(=O)N")
+  status <- 500L
+  expect_error(ct_chemical_opsin_to_smiles("acetamide"), "HTTP 500")
+})
+
 test_that("native CTX list and range GETs preserve all path parameters", {
   withr::local_envvar(ctx_api_key = "local-ctx-key")
   requests <- list()

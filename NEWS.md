@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+- Fixed the three CTX OPSIN conversions for responses where EPA labels plain
+  InChI, InChIKey and SMILES strings as JSON.
+- CTX can repeat records across `ct_chemical_all()` pages and reorder bulk
+  GHS and Wikipedia results. Use `dtxsid` to deduplicate pages and match
+  results to inputs.
+- If `ct_chemical_file_image_generate()` returns HTTP 500, registered
+  structures can still be looked up with `ct_chemical_detail_search_by_smiles()`
+  followed by `ct_chemical_file_image_search_by_dtxsid()`.
 - Added 11 CTX chemical wrappers for paged chemical details, structure files,
   OPSIN conversions, and GHS links from PubChem and Wikipedia. Existing image
   lookups still request PNG.

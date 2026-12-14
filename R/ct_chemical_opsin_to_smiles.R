@@ -22,6 +22,7 @@ ct_chemical_opsin_to_smiles <- function(name) {
     path_params = base::list("name" = params[["name"]]),
     query = base::list(),
     body = NULL,
+    response_policy = ".ct_opsin_response",
     server = list(url = "https://comptox.epa.gov/ctx-api"),
     server_resolver = list(name = ".ct_server_url", key = "ctx_burl"),
     auth = list(list(list(

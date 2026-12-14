@@ -33,6 +33,24 @@ test_that("CTX file downloads decode each identifier's image or mol text", {
   }
   expect_identical(ct_chemical_file_mol_search_by_dtxsid(c("DTXSID7020182", "DTXSID1024122")), list(mol, mol))
   expect_identical(ct_chemical_file_mol_search_by_dtxcid("DTXCID505"), list(mol))
+  expect_identical(ct_chemical_file_image_generate("CCO"), png)
+})
+
+test_that("CTX image generation sends the requested format and surfaces server errors", {
+  withr::local_envvar(ctx_api_key = "local-test-key")
+  svg <- '<svg xmlns="http://www.w3.org/2000/svg"/>'
+  status <- 200L
+  local_mocked_bindings(req_perform = function(req, ...) {
+    url <- httr2::url_parse(req$url)
+    expect_true(endsWith(url$path, "/chemical/file/image/generate"))
+    expect_identical(url$query$smiles, "C[NH3+]")
+    expect_identical(url$query[["Image Format"]], "SVG")
+    httr2::response(status_code = status, headers = list(`Content-Type` = "image/svg+xml"),
+      body = charToRaw(svg))
+  }, .package = "httr2")
+  expect_identical(ct_chemical_file_image_generate("C[NH3+]", "SVG"), svg)
+  status <- 500L
+  expect_error(ct_chemical_file_image_generate("C[NH3+]", "SVG"), "HTTP 500")
 })
 
 test_that("CTX file policy preserves undecodable image bytes", {
