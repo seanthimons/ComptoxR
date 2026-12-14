@@ -97,6 +97,21 @@
         },
         "type": "object"
       },
+      "ChemicalDetailAllIds": {
+        "properties": {
+          "dtxcid": {
+            "type": "string"
+          },
+          "dtxsid": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ChemicalDetailProjection": {
         "description": "Projection options for chemical details APIs ",
         "enum": [
@@ -414,7 +429,10 @@
             "type": "integer"
           },
           "dtxsids": {
-            "type": "string"
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "id": {
             "format": "int32",
@@ -992,6 +1010,20 @@
         },
         "type": "object"
       },
+      "GhsLinkResponse": {
+        "properties": {
+          "dtxsid": {
+            "type": "string"
+          },
+          "isSafetyData": {
+            "type": "boolean"
+          },
+          "safetyUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ImageFormat": {
         "enum": [
           "PNG",
@@ -1133,6 +1165,17 @@
           "experimentalFateData": {},
           "predictedFateData": {},
           "propName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WikipediaLinkResponse": {
+        "properties": {
+          "dtxsid": {
+            "type": "string"
+          },
+          "safetyUrl": {
             "type": "string"
           }
         },
@@ -1468,12 +1511,73 @@
     }
   },
   "info": {
-    "description": "The CTX Chemical API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Chemical API provides programmtic access to chemical data through a set of endpoints.",
+    "contact": {
+      "email": "",
+      "name": "",
+      "url": ""
+    },
+    "description": "The CTX Chemical API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Chemical API provides programmatic access to chemical data through a set of endpoints.",
     "title": "Computational Toxicology and Exposure (CTX) APIs - CTX Chemical API",
-    "version": "1.1.1"
+    "version": "1.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/chemical/all": {
+      "get": {
+        "description": "return all chemical details. The next parameter allows pagination for retrieval, but retrieval is limited to batches of 1000 per request. Please consider downloading the DSSTOX database instead accessing this information via API.",
+        "operationId": "getAllChemicalDetails",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "next",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Specifies if projection is used. Option: all-ids. If omitted, the default ChemicalDetailStandard2 data is returned.",
+            "in": "query",
+            "name": "projection",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ChemicalDetailStandard2"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ChemicalDetailAllIds"
+                    }
+                  ],
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get all data",
+        "tags": [
+          "Chemical Details Resource"
+        ]
+      }
+    },
     "/chemical/count/by-exact-formula/{formula}": {
       "get": {
         "operationId": "getChemicalsCountForExactFormula",
@@ -2325,6 +2429,51 @@
         ]
       }
     },
+    "/chemical/file/image/generate": {
+      "get": {
+        "description": "return structure image for given SMILES",
+        "operationId": "generateImageBySmiles",
+        "parameters": [
+          {
+            "description": "SMILES String",
+            "example": "CC(C)(C1=CC=C(O)C=C1)C1=CC=C(O)C=C1",
+            "in": "query",
+            "name": "smiles",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "By default, .png image format is returned.",
+            "in": "query",
+            "name": "Image Format",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ImageFormat",
+              "default": "PNG"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get structure image for SMILES",
+        "tags": [
+          "Chemical File Resource"
+        ]
+      }
+    },
     "/chemical/file/image/search/by-dtxcid/{dtxcid}": {
       "get": {
         "description": "return structure image for given DTXSID",
@@ -2339,12 +2488,21 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "By default, .png image format is returned.",
+            "in": "query",
+            "name": "Image Format",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ImageFormat"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "application/json": {}
             },
             "description": "OK"
           }
@@ -2374,12 +2532,21 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "By default, .png image format is returned.",
+            "in": "query",
+            "name": "Image Format",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ImageFormat"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "application/json": {}
             },
             "description": "OK"
           }
@@ -2409,12 +2576,21 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "By default, .png image format is returned.",
+            "in": "query",
+            "name": "Image Format",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ImageFormat"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
-              "image/png": {}
+              "application/json": {}
             },
             "description": "OK"
           }
@@ -2500,6 +2676,160 @@
         ]
       }
     },
+    "/chemical/file/mrv/search/by-dtxcid/{dtxcid}": {
+      "get": {
+        "description": "return mrv file for given DTXCID",
+        "operationId": "mrvByDtxcid",
+        "parameters": [
+          {
+            "description": "DSSTox Compound Identifier",
+            "example": "DTXCID505",
+            "in": "path",
+            "name": "dtxcid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get mrv file by DTXCID",
+        "tags": [
+          "Chemical File Resource"
+        ]
+      }
+    },
+    "/chemical/file/mrv/search/by-dtxsid/{dtxsid}": {
+      "get": {
+        "description": "return mrv file for given DTXSID",
+        "operationId": "mrvByDtxsid",
+        "parameters": [
+          {
+            "description": "DSSTox Substance Identifier",
+            "example": "DTXSID7020182",
+            "in": "path",
+            "name": "dtxsid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get mrv file by DTXSID",
+        "tags": [
+          "Chemical File Resource"
+        ]
+      }
+    },
+    "/chemical/ghslink/to-dtxsid/": {
+      "post": {
+        "description": "This endpoint will return Y if Pubchem has GHS Safety data, otherwise N.",
+        "operationId": "byBatchDtxsid_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": "[\"DTXSID7020182\",\"DTXSID9020112\"]",
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "JSON array of DSSTox Substance Identifiers",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GhsLinkResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Check for link for a batch of DTXSIDs",
+        "tags": [
+          "PubChem to GHS Classification Resource"
+        ]
+      }
+    },
+    "/chemical/ghslink/to-dtxsid/{dtxsid}": {
+      "get": {
+        "description": "This endpoint will return Y if Pubchem has GHS Safety data, otherwise N.",
+        "operationId": "byDtxsid_1",
+        "parameters": [
+          {
+            "description": "DSSTox Substance Identifier",
+            "example": "DTXSID7020182",
+            "in": "path",
+            "name": "dtxsid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GhsLinkResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Check for link by DTXSID",
+        "tags": [
+          "PubChem to GHS Classification Resource"
+        ]
+      }
+    },
     "/chemical/list/all": {
       "get": {
         "operationId": "listAll",
@@ -2550,7 +2880,6 @@
         "operationId": "listDtxsids",
         "parameters": [
           {
-            "example": "40CFR1164",
             "in": "path",
             "name": "list",
             "required": true,
@@ -2591,7 +2920,7 @@
         "parameters": [
           {
             "description": "List Name",
-            "example": "40CFR1164",
+            "example": "ANTMIC",
             "in": "path",
             "name": "list",
             "required": true,
@@ -2601,7 +2930,7 @@
           },
           {
             "description": "Chemical Name",
-            "example": "MONIA",
+            "example": "PHOSPHORIC ACID",
             "in": "path",
             "name": "word",
             "required": true,
@@ -2642,7 +2971,7 @@
         "parameters": [
           {
             "description": "List Name",
-            "example": "40CFR1164",
+            "example": "ANTMIC",
             "in": "path",
             "name": "list",
             "required": true,
@@ -2652,7 +2981,7 @@
           },
           {
             "description": "Chemical Name",
-            "example": "AMMONIA",
+            "example": "PHOSPHORIC ACID",
             "in": "path",
             "name": "word",
             "required": true,
@@ -3146,6 +3475,132 @@
         "summary": "Get MS-ready chemicals using mass range",
         "tags": [
           "Chemical Search Resource"
+        ]
+      }
+    },
+    "/chemical/opsin/to-inchi/{name}": {
+      "get": {
+        "description": "return InChI for given Systematic IUPAC Name.",
+        "operationId": "toInChI",
+        "parameters": [
+          {
+            "description": "Systematic IUPAC Name",
+            "example": "acetamide",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "InChI": {
+                    "description": "InChI",
+                    "value": "InChI=1/C2H5NO/c1-2(3)4/h1H3,(H2,3,4)/f/h3H2"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get InChI by name",
+        "tags": [
+          "OPSIN Resource"
+        ]
+      }
+    },
+    "/chemical/opsin/to-inchikey/{name}": {
+      "get": {
+        "description": "return InChIKey for given Systematic IUPAC Name.",
+        "operationId": "toInChIKey",
+        "parameters": [
+          {
+            "description": "Systematic IUPAC Name",
+            "example": "acetamide",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "InChIKey": {
+                    "description": "InChIKey",
+                    "value": "DLFVBJFMPXGRIB-UHFFFAOYSA-N"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get InChIKey by name",
+        "tags": [
+          "OPSIN Resource"
+        ]
+      }
+    },
+    "/chemical/opsin/to-smiles/{name}": {
+      "get": {
+        "description": "return SMILES for given Systematic IUPAC Name.",
+        "operationId": "toSmiles",
+        "parameters": [
+          {
+            "description": "Systematic IUPAC Name",
+            "example": "acetamide",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "SMILES String": {
+                    "description": "SMILES String",
+                    "value": "C(C)(=O)N"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get SMILES by name",
+        "tags": [
+          "OPSIN Resource"
         ]
       }
     },
@@ -4256,6 +4711,90 @@
           "Chemical Synonym Resource"
         ]
       }
+    },
+    "/chemical/wikipedia/by-dtxsid/": {
+      "post": {
+        "description": "This endpoint will return Y if Wikipedia has GHS Safety data, otherwise N.",
+        "operationId": "byBatchDtxsid",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": "[\"DTXSID7020182\",\"DTXSID9020112\"]",
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "JSON array of DSSTox Substance Identifiers",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WikipediaLinkResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Check for link for a batch of DTXSIDs",
+        "tags": [
+          "Wikipedia to GHS Classification Resource"
+        ]
+      }
+    },
+    "/chemical/wikipedia/by-dtxsid/{dtxsid}": {
+      "get": {
+        "description": "This endpoint will return Y if Wikipedia has GHS Safety data, otherwise N.",
+        "operationId": "byDtxsid",
+        "parameters": [
+          {
+            "description": "DSSTox Substance Identifier",
+            "example": "DTXSID7020182",
+            "in": "path",
+            "name": "dtxsid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikipediaLinkResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Check for link by DTXSID",
+        "tags": [
+          "Wikipedia to GHS Classification Resource"
+        ]
+      }
     }
   },
   "servers": [
@@ -4266,32 +4805,44 @@
   ],
   "tags": [
     {
-      "description": "Collection of endpoints for chemical structure information in mol and image (png format). This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
-      "name": "Chemical File Resource"
+      "description": "Collection of endpoints to return chemical data by Systematic IUPAC Name from EMBL-EBI's Open Parser for Systematic IUPAC Nomenclature (OPSIN).",
+      "name": "OPSIN Resource"
     },
     {
-      "description": "Collection of endpoints with chemical details. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
-      "name": "Chemical Details Resource"
-    },
-    {
-      "description": "Collection of endpoints for chemical lists. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
-      "name": "Chemical List Resource"
-    },
-    {
-      "description": "Collection of endpoints for experimental and predictive chemical properties. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database and the Toxicity Estimation Software Tool (TEST) suite of QSAR models.",
-      "name": "Chemical Property Resource"
+      "description": "Collection of endpoints containing extra chemical data pertaining to literature and patents.",
+      "name": "Lit Search Data Resource"
     },
     {
       "description": "Collection of endpoints for searching for chemicals across chemical names and synonyms. Search string options include starts-with, exact, or contains.",
       "name": "Chemical Search Resource"
     },
     {
+      "description": "Collection of endpoints for chemical structure information in mol, mrv and image (png or svg format). This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
+      "name": "Chemical File Resource"
+    },
+    {
+      "description": "Collection of endpoints for chemical lists. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
+      "name": "Chemical List Resource"
+    },
+    {
+      "description": "Collection of endpoints with chemical details. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
+      "name": "Chemical Details Resource"
+    },
+    {
+      "description": "Collection of endpoints to check if GHS classification safety data in available in PubChem.",
+      "name": "PubChem to GHS Classification Resource"
+    },
+    {
+      "description": "Collection of endpoints for experimental and predictive chemical properties. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database and the Toxicity Estimation Software Tool (TEST) suite of QSAR models.",
+      "name": "Chemical Property Resource"
+    },
+    {
       "description": "Collection of endpoints containing chemical synonyms. This curated data is sourced from the US EPA's Distributed Structure-Searchable Toxicity (DSSTox) database.",
       "name": "Chemical Synonym Resource"
     },
     {
-      "description": "Collection of endpoints containing extra chemical data pertaining to literature and patents.",
-      "name": "Lit Search Data Resource"
+      "description": "Collection of endpoints to check if GHS classification safety data is available on Wikipedia.",
+      "name": "Wikipedia to GHS Classification Resource"
     }
   ]
 }

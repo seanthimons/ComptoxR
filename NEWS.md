@@ -2,6 +2,12 @@
 
 # ComptoxR NEWS
 
+## Unreleased
+
+- Added 11 CTX chemical wrappers for paged chemical details, structure files,
+  OPSIN conversions, and GHS links from PubChem and Wikipedia. Existing image
+  lookups still request PNG.
+
 ## v4.0.10 (2026-12-08)
 
 #### Release notes

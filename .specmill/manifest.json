@@ -1357,6 +1357,10 @@
       "hash": "f5361c92958d795651e98a6af85db713face8b6012e2b7ee0be18fda32f2d2d7",
       "operations": "ctx_bioactivity GET /bioactivity/search/start-with/{value}"
     },
+    "R/ct_chemical_all.R": {
+      "hash": "6a87cd9522ace6eb8184c0c194d5405abfdf5783bc0e8e876875803e1efa80af",
+      "operations": "ctx_chemical GET /chemical/all"
+    },
     "R/ct_chemical_count_by_exact_formula.R": {
       "hash": "b5e169ca5b54752441ef2aa2d60c11f5d3fd3d641f081c3bec2543a44ccbceac",
       "operations": "ctx_chemical GET /chemical/count/by-exact-formula/{formula}"
@@ -1417,6 +1421,10 @@
       "hash": "0c426d563cf7220b6c7bf9e3338e6c59aaa36831ea9e114cf214dc0592da3f7c",
       "operations": "ctx_chemical GET /chemical/fate/summary/search/by-dtxsid/{dtxsid}"
     },
+    "R/ct_chemical_file_image_generate.R": {
+      "hash": "a47c89c5b4dbab6eb3bd3eab9309ba9ea7904ca93e281d84e5f9b8b044358aa7",
+      "operations": "ctx_chemical GET /chemical/file/image/generate"
+    },
     "R/ct_chemical_file_image_search_by_dtxcid.R": {
       "hash": "61604a34dffbb20fc3807f435ea159321f4b38ae6284d2aac8e2d1b7e10baca7",
       "operations": "ctx_chemical GET /chemical/file/image/search/by-dtxcid/{dtxcid}"
@@ -1436,6 +1444,22 @@
     "R/ct_chemical_file_mol_search_by_dtxsid.R": {
       "hash": "6be7c268a447125cd6d2ac93cd1b682da83c0c2ae5f0df7fd5c4ece974cb47a5",
       "operations": "ctx_chemical GET /chemical/file/mol/search/by-dtxsid/{dtxsid}"
+    },
+    "R/ct_chemical_file_mrv_search_by_dtxcid.R": {
+      "hash": "60cefc4987cb65e51c9f2c057815e2f5fc627083a1f2af446f54ddca1ffc3eba",
+      "operations": "ctx_chemical GET /chemical/file/mrv/search/by-dtxcid/{dtxcid}"
+    },
+    "R/ct_chemical_file_mrv_search_by_dtxsid.R": {
+      "hash": "351d15b47beb320305c1c6caa543c17f7b3d782917a690afe68c83ea2687daf3",
+      "operations": "ctx_chemical GET /chemical/file/mrv/search/by-dtxsid/{dtxsid}"
+    },
+    "R/ct_chemical_ghslink_to_dtxsid.R": {
+      "hash": "dc858426e6303da33582bfc41321656eab0ad5e22a56165ac8147f67d0d7ef2d",
+      "operations": "ctx_chemical GET /chemical/ghslink/to-dtxsid/{dtxsid}"
+    },
+    "R/ct_chemical_ghslink_to_dtxsid_bulk.R": {
+      "hash": "83a155d35e99c0bd844b929b16cc1cb53f28562b4d0c8f09f4b3f9498932bc9e",
+      "operations": "ctx_chemical POST /chemical/ghslink/to-dtxsid/"
     },
     "R/ct_chemical_list_all.R": {
       "hash": "236edeff41423f9e5c52fb8eb62ed1313771f59cfc68fcabea092db8f78a4cf1",
@@ -1492,6 +1516,18 @@
     "R/ct_chemical_msready_search_by_mass_bulk.R": {
       "hash": "196339089167b693f52eedd89cb37f91b7f7c86ef278a53db88f7f424a6065b5",
       "operations": "ctx_chemical POST /chemical/msready/search/by-mass/"
+    },
+    "R/ct_chemical_opsin_to_inchi.R": {
+      "hash": "23ecc38f16d574a447f58455a9ee769839b75e33ca21af0730aeffda153d5adf",
+      "operations": "ctx_chemical GET /chemical/opsin/to-inchi/{name}"
+    },
+    "R/ct_chemical_opsin_to_inchikey.R": {
+      "hash": "4adf813fb436ece0274361a0cee93798f49b15457ea45df9f6298448c11cbe50",
+      "operations": "ctx_chemical GET /chemical/opsin/to-inchikey/{name}"
+    },
+    "R/ct_chemical_opsin_to_smiles.R": {
+      "hash": "a098d6563e61493f2404075814ccf41241624fbe2677f703bcb6b4f402ebdb66",
+      "operations": "ctx_chemical GET /chemical/opsin/to-smiles/{name}"
     },
     "R/ct_chemical_property_experimental_name.R": {
       "hash": "5653e75b67b8c0dba598b6ff695e309a594835d9272e8c9e5f1623cf9d44edd2",
@@ -1576,6 +1612,14 @@
     "R/ct_chemical_synonym_search_by_dtxsid_bulk.R": {
       "hash": "c86875b45f3c52d362c113c6e9f285318ee36217b4964e419d59f6ec4216565d",
       "operations": "ctx_chemical POST /chemical/synonym/search/by-dtxsid/"
+    },
+    "R/ct_chemical_wikipedia_by_dtxsid.R": {
+      "hash": "09890bb7a0407bff54ef3b999be98fa8093582106c754fc512a10507c490860c",
+      "operations": "ctx_chemical GET /chemical/wikipedia/by-dtxsid/{dtxsid}"
+    },
+    "R/ct_chemical_wikipedia_by_dtxsid_bulk.R": {
+      "hash": "06267a8cced3ff4e2e78d9f428f75c5f54e54d287a14566d6ce81fb5cae984db",
+      "operations": "ctx_chemical POST /chemical/wikipedia/by-dtxsid/"
     },
     "R/ct_exposure_ccd_chem_weight_fractions_search_by_dtxsid.R": {
       "hash": "e95331c0704fff04f70e283b40b63dbd03cbe59b0ac699361758c6e01cf31cfd",
@@ -2802,13 +2846,46 @@
     "tests/testthat/test-contract-epi_submit_batch.R": {
       "hash": "613321c7bd31b36867942362847de159611de29d105964fe8d8aa288c9da0b88",
       "operations": "epi_suite POST /api/submit/batch"
+    },
+    "tests/testthat/test-ct_chemical_all.R": {
+      "hash": "c545a33f62810ba3cabcc6b3d60c440f48f618db830c1b187d5d97ac77b8f476"
+    },
+    "tests/testthat/test-ct_chemical_file_image_generate.R": {
+      "hash": "78f2ec1626df0030ca498a966410007138fba0f256cf2133691ac68bfe8e026a"
+    },
+    "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxcid.R": {
+      "hash": "ca9fa9352c508f45f24df197b37c0fbeac689d179e2d05d3b928b8e52baf4c8e"
+    },
+    "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxsid.R": {
+      "hash": "dc6fc334da1c6a41bd566010bae6e9da037adcbb1c8f149e26f0ce8cddcc6b60"
+    },
+    "tests/testthat/test-ct_chemical_ghslink_to_dtxsid.R": {
+      "hash": "7375bccba8b0330da0cb4ebfb7fb1fff06353b54dc63944b1efa88829ae2d443"
+    },
+    "tests/testthat/test-ct_chemical_ghslink_to_dtxsid_bulk.R": {
+      "hash": "eb08d5b529d930e8a6581edbfbe83172e9db8194fb0f7019945321888a9642d0"
+    },
+    "tests/testthat/test-ct_chemical_opsin_to_inchi.R": {
+      "hash": "9f01b4217921fe2ee11a01f15bdeb8a02ae410f71a660d0a555ab1f24819440b"
+    },
+    "tests/testthat/test-ct_chemical_opsin_to_inchikey.R": {
+      "hash": "f0a24106a7de5ca86b130b2f7c734c01fb93380f7b98c14c7ec789895a8af1ee"
+    },
+    "tests/testthat/test-ct_chemical_opsin_to_smiles.R": {
+      "hash": "3912a05789814f3e264bc84a2b584ad18a2fc7de399adc3e1a3af6383988eeba"
+    },
+    "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid.R": {
+      "hash": "2226d0c64a09a0ac04b346740f4341654e927140403b0bbffb565848db1af9e1"
+    },
+    "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid_bulk.R": {
+      "hash": "06fee342cbdb9ed32520a4d2643b6803fb1c5a0f20a2bd2441725ad284309d22"
     }
   },
   "toolkit_version": "0.5.4",
   "inputs": {
-    "DESCRIPTION": "f9d85e728d12a2ad406e80f0c5cfd0f940c818460d7b960df32e09143aca8367",
+    "DESCRIPTION": "ac19ec10892c5646ff914b54b3eb0b1ba147d54f2142b7de612ac4c0aad73b96",
     "LICENSE": "83456c4041c4825259753d7261e209c8e8a2f279eb4657cc946538a155274e7e",
-    "NAMESPACE": "d6e5670c7dd1760fb86d05819b15d4cbfe40b23047130d64b26bf3e35eb05ed7",
+    "NAMESPACE": "9a1b942734589b83cb44264b24bc9c423cffcc999ad0db9c52f691c69d8de07d",
     "R/ComptoxR-package.R": "c2a54486d895a52cd35bc2e555278641ab2f416a867ca543e178b3a7a0c989a8",
     "R/amos_read_response.R": "fbf581d905c8af8ab73472f00896b8d571ab1f84e0e2bd00751d9442a3f16b83",
     "R/api_auth.R": "e0948f6c30f7d2c22902e4f658055ca33ca19110640692eb53e1ea13e32d5763",
@@ -3140,6 +3217,7 @@
     "R/ct_bioactivity_search_contain.R": "2a39b3ca1303cc9253579e5a3d0454844111565dfb52b2ca51ae053f8a805112",
     "R/ct_bioactivity_search_equal.R": "31bb62faa22752a98c0794b76bdd4b432bb808bfe9ff4f029593e8013089e187",
     "R/ct_bioactivity_search_start_with.R": "f5361c92958d795651e98a6af85db713face8b6012e2b7ee0be18fda32f2d2d7",
+    "R/ct_chemical_all.R": "6a87cd9522ace6eb8184c0c194d5405abfdf5783bc0e8e876875803e1efa80af",
     "R/ct_chemical_count_by_exact_formula.R": "b5e169ca5b54752441ef2aa2d60c11f5d3fd3d641f081c3bec2543a44ccbceac",
     "R/ct_chemical_count_by_msready_formula.R": "0a1d490040ffc929ad8b4040b52b7160c7bf17261fbf4cf238bd9e9d3937586c",
     "R/ct_chemical_detail_search_by_dtxcid.R": "45b9b501d58dbdc6d5eee9029f8500c8f6e484c226da115871e4658b031e1205",
@@ -3155,11 +3233,16 @@
     "R/ct_chemical_fate_summary_predicted_search.R": "cfea560b6f7fe957a0d08c4028c4f5b02ea69a6bdb13f151ff8433ee76f20fb2",
     "R/ct_chemical_fate_summary_search.R": "570ebac13d2198af15e8c12ee4601ca2c9e4e38b504b9dfcb9462128d639c2ab",
     "R/ct_chemical_fate_summary_search_by_dtxsid.R": "0c426d563cf7220b6c7bf9e3338e6c59aaa36831ea9e114cf214dc0592da3f7c",
+    "R/ct_chemical_file_image_generate.R": "a47c89c5b4dbab6eb3bd3eab9309ba9ea7904ca93e281d84e5f9b8b044358aa7",
     "R/ct_chemical_file_image_search_by_dtxcid.R": "61604a34dffbb20fc3807f435ea159321f4b38ae6284d2aac8e2d1b7e10baca7",
     "R/ct_chemical_file_image_search_by_dtxsid.R": "52089417fb91e571ac3e8bfd1d76633b47c5f44eb5c749ed755c4118c14a8154",
     "R/ct_chemical_file_image_search_by_gsid.R": "db84197b198f9ec49932eebb661f2433b808db7f2135f4a59ead4c8323cb7441",
     "R/ct_chemical_file_mol_search_by_dtxcid.R": "9d6582e49f8d2f4e6347ce09bf0b37a2eb38c8f0c6a3a7f1f47fe17233c00968",
     "R/ct_chemical_file_mol_search_by_dtxsid.R": "6be7c268a447125cd6d2ac93cd1b682da83c0c2ae5f0df7fd5c4ece974cb47a5",
+    "R/ct_chemical_file_mrv_search_by_dtxcid.R": "60cefc4987cb65e51c9f2c057815e2f5fc627083a1f2af446f54ddca1ffc3eba",
+    "R/ct_chemical_file_mrv_search_by_dtxsid.R": "351d15b47beb320305c1c6caa543c17f7b3d782917a690afe68c83ea2687daf3",
+    "R/ct_chemical_ghslink_to_dtxsid.R": "dc858426e6303da33582bfc41321656eab0ad5e22a56165ac8147f67d0d7ef2d",
+    "R/ct_chemical_ghslink_to_dtxsid_bulk.R": "83a155d35e99c0bd844b929b16cc1cb53f28562b4d0c8f09f4b3f9498932bc9e",
     "R/ct_chemical_list_all.R": "236edeff41423f9e5c52fb8eb62ed1313771f59cfc68fcabea092db8f78a4cf1",
     "R/ct_chemical_list_chemicals_search_by_listname.R": "f578082943258864532bd20a5ec577112f61ed7796f9a69ce79a4238148b72d8",
     "R/ct_chemical_list_chemicals_search_contain.R": "4ba9a1fcdaafba502f329173d82dd890a3e0121c6bde1158d9a67cd859475d68",
@@ -3174,6 +3257,9 @@
     "R/ct_chemical_msready_search_by_formula.R": "da529511e21d686de2e7a8e42583ffc85a266a07833f19bf44151e0fa889db8a",
     "R/ct_chemical_msready_search_by_mass.R": "f34fe278d0e9a7c7bc97bdbc69ba743a1923712e4a3703c7d6dbf602e176f14d",
     "R/ct_chemical_msready_search_by_mass_bulk.R": "196339089167b693f52eedd89cb37f91b7f7c86ef278a53db88f7f424a6065b5",
+    "R/ct_chemical_opsin_to_inchi.R": "23ecc38f16d574a447f58455a9ee769839b75e33ca21af0730aeffda153d5adf",
+    "R/ct_chemical_opsin_to_inchikey.R": "4adf813fb436ece0274361a0cee93798f49b15457ea45df9f6298448c11cbe50",
+    "R/ct_chemical_opsin_to_smiles.R": "a098d6563e61493f2404075814ccf41241624fbe2677f703bcb6b4f402ebdb66",
     "R/ct_chemical_property_experimental_name.R": "5653e75b67b8c0dba598b6ff695e309a594835d9272e8c9e5f1623cf9d44edd2",
     "R/ct_chemical_property_experimental_search_by_dtxsid.R": "975cfab9dcd5155b3b1d9eaf5845ad770056b980731abc3aaa76844813bf47cf",
     "R/ct_chemical_property_experimental_search_by_dtxsid_bulk.R": "91fa35cf1ed1a2a87c24863b21ded85215bca6f22889a6e9b8e054f2f15e1adb",
@@ -3195,6 +3281,8 @@
     "R/ct_chemical_search_start_with.R": "8a8f37fce0a94002a562c7b2de21baf2c3c8964c70e4463a18d21781af34cc13",
     "R/ct_chemical_synonym_search_by_dtxsid.R": "c86545a242f11eccf2c6b29834b1047681af14e04fbd39b37f1007e92d5499db",
     "R/ct_chemical_synonym_search_by_dtxsid_bulk.R": "c86875b45f3c52d362c113c6e9f285318ee36217b4964e419d59f6ec4216565d",
+    "R/ct_chemical_wikipedia_by_dtxsid.R": "09890bb7a0407bff54ef3b999be98fa8093582106c754fc512a10507c490860c",
+    "R/ct_chemical_wikipedia_by_dtxsid_bulk.R": "06267a8cced3ff4e2e78d9f428f75c5f54e54d287a14566d6ce81fb5cae984db",
     "R/ct_classify.R": "9618982f3efc4d7f5c9454bca5e54714127bb069822150bbb4566817214bcb5a",
     "R/ct_exposure_ccd_chem_weight_fractions_search_by_dtxsid.R": "e95331c0704fff04f70e283b40b63dbd03cbe59b0ac699361758c6e01cf31cfd",
     "R/ct_exposure_ccd_functional_use_search_by_dtxsid.R": "41d605d160a4ad8683bbd44556c0d86e37fd7f8de89dc643b215e8cb502033eb",
@@ -3345,7 +3433,7 @@
     "apis/chemi_webtest.yml": "2104cd504cee82822b67b384f08c9aeeeaf247fb4a6a291d74f1d1f09db9e1fd",
     "apis/cts.yml": "55aa9c560a1f89ad7dcb4342462c48abd4d7668dccf5b2219b99cdd883254b8a",
     "apis/ctx_bioactivity.yml": "f36ce6d55279f2a949a8967d1201788085fd259a86784ff3a17159880fb8232f",
-    "apis/ctx_chemical.yml": "254cb421acb5a3d428bf3499909f81326901ced666c8bcd14bb9a818b0cb9de8",
+    "apis/ctx_chemical.yml": "7d172ec4878b23f78e9058c95d39036388a31398c97e94780e9df8786cf0bc6a",
     "apis/ctx_exposure.yml": "13f4359eaa437f6bc1a21cb44ba415fb076026ce286a0a8f4f8dddcbdb8a20f5",
     "apis/ctx_hazard.yml": "b9dff6d611e3244d419b23867200fedf1d8545eea205e2309c3620d7d0f3d11b",
     "apis/epi_suite.yml": "9a960d3db70f82b2b340d3d723c6a61811f60917abffe7b627b649ef0a9d7505",
@@ -3369,7 +3457,7 @@
     "inst/diagnostics/chemi-probes.json": "d9fc4fa297540f7eaa0b01832103499141f5b3398d5839babc5b89bf2d6f93a4",
     "inst/dsstox/dsstox_build.R": "dab0d6864fcae58bd94ba9ed3214f5f5bc728d96a810bd276ab2bf6632ba743a",
     "inst/ecotox/ecotox_build.R": "aaf2b0cba9d6b89e68c8b398b3eb3731c6e674668aa25f5db5695708298adeec",
-    "inst/hook_config.yml": "3e47a7a15febf192c24f19433c703b5e6ec70eea8137403ccaa573a6693d3efe",
+    "inst/hook_config.yml": "8e24ca57009ef33c2022007927d9d4e2b7a9f428914c4a803927f608f19e2c23",
     "inst/hook_config_generated.yml": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "inst/plumber/ctx/plumber.R": "40fa4dcaf1112fd0bdafd84816589f45931de5f6d34bd052bdabc0cd553a8504",
     "inst/plumber/ecotox/plumber.R": "f596a01091c3ce57c21b711edd306d6454fa7ff35e3fc202d61de1092022af2e",
@@ -3704,6 +3792,7 @@
     "man/ct_bioactivity_search_contain.Rd": "b436768a6df2c4cbffdede57e8f291d5de4a8573e2f2839b0f81a0e959328ede",
     "man/ct_bioactivity_search_equal.Rd": "c21b89e9ea38db674b519402a9895afb0617bde1ba6336e3ba01fcb3e8ad9274",
     "man/ct_bioactivity_search_start_with.Rd": "c3f9c8087ce54d977e3fee848309ea8c7f2cfb660b32f928de644bf05363dbae",
+    "man/ct_chemical_all.Rd": "6fcde96417e439f5ce68bfb4785ff4071945f2fa1ebff4e9cb5c3a0ddcfb3643",
     "man/ct_chemical_count_by_exact_formula.Rd": "dc8339e76d5f10fd5696fe10a4f5d888f0368a4d99b071a6022ea197901460f3",
     "man/ct_chemical_count_by_msready_formula.Rd": "0bc72dd658991d44f402d86523161a7e30c7ce3713ea07bfbf63fef9cdad0974",
     "man/ct_chemical_detail_search_by_dtxcid.Rd": "19da834334538286b430f3214eabb72574374dff606d687a2de6ada2681f205e",
@@ -3719,11 +3808,16 @@
     "man/ct_chemical_fate_summary_predicted_search.Rd": "bff9b1761cceed4fa5ad5f82bc40142ac7d75f53f11df1860ac93b31edefac78",
     "man/ct_chemical_fate_summary_search.Rd": "f5be77b7e7282bedc6dc226c68fc607fe8e2d6873a3ce8e413f57bce49a81040",
     "man/ct_chemical_fate_summary_search_by_dtxsid.Rd": "1f8689ceba5bae6e9bc6a30a48bb9ae3e6208fe8597a8f49d58be850af255a9a",
+    "man/ct_chemical_file_image_generate.Rd": "a98a084e397c3cf17e18f5816ce7eb44a8487257a880c8ae429651331b63d468",
     "man/ct_chemical_file_image_search_by_dtxcid.Rd": "da2c61b50d9dadd8fc833e88516c64b6b5f01263f7c9f5cbf2147dbeaab34d88",
     "man/ct_chemical_file_image_search_by_dtxsid.Rd": "dc05c5baaa59b64d3504bd06a30618d292f9152ac32eb500c361fece4d5baa96",
     "man/ct_chemical_file_image_search_by_gsid.Rd": "112e94a0315e858dc4d6598960095ecafd464a90e2ee74f2c6f35dbb094eb1b2",
     "man/ct_chemical_file_mol_search_by_dtxcid.Rd": "1b6da25f3c9634361efb0f1e8dcac167b8731cfb653c4d9b96077928408fe296",
     "man/ct_chemical_file_mol_search_by_dtxsid.Rd": "ff4244695e118fc73db54c700d0c98ac9cdfabb93710ee0a880728b22e6c66e5",
+    "man/ct_chemical_file_mrv_search_by_dtxcid.Rd": "fd7ad55c6704f50f12a9c582359e72a28b8214a544956b41b8a37992a15c5dc7",
+    "man/ct_chemical_file_mrv_search_by_dtxsid.Rd": "f718411f4d6f4127dbe38b7edc3f3ca6a449a3d48d3dc83a342ddd976f677db8",
+    "man/ct_chemical_ghslink_to_dtxsid.Rd": "96e9215080a20d8ed6e4688ea7bfd0838203768dd55ec4d89c4bec11b06feede",
+    "man/ct_chemical_ghslink_to_dtxsid_bulk.Rd": "c510b07b6f122d57b514089399aaafd545773b246e4c6371aabf5ed738b2bf94",
     "man/ct_chemical_list_all.Rd": "253bd526eddb7e380497adb7153957179329b5be4d3c71ea99e94353861a8438",
     "man/ct_chemical_list_chemicals_search_by_listname.Rd": "7efb28f13543da43a2aad7a9f04b0cf9a5a6d927174eb0fd71532b60637779e1",
     "man/ct_chemical_list_chemicals_search_contain.Rd": "6325bc0b80418d9ea3ce5fb5891befa7e81b7420446447aa85ac8989225fb164",
@@ -3738,6 +3832,9 @@
     "man/ct_chemical_msready_search_by_formula.Rd": "51ffd6f5db9c351ef812238c049cd4db99d82b89da18aa323edfe20b0d7cde34",
     "man/ct_chemical_msready_search_by_mass.Rd": "0abf08a2edd9163a4ccac808fa21fd8f62014740f42309b27aba7a975e3ed365",
     "man/ct_chemical_msready_search_by_mass_bulk.Rd": "5edc3a3f409a4c9064d621c736361027f1acc7e2d2179862ff8158f6f2c74ed2",
+    "man/ct_chemical_opsin_to_inchi.Rd": "bd0b18df58310a076e1b3c1d25c17ca52f5e33727ed099a43d580e0e761c068a",
+    "man/ct_chemical_opsin_to_inchikey.Rd": "2aca1aed99848b4293e385cfe5f99671cfcdae6755a51d9a200ef3d7bfbc229d",
+    "man/ct_chemical_opsin_to_smiles.Rd": "690d8a9e9c0df48005ff28ce1121a26c3d63d96cc8b1ae4be241f4e8a3dea42a",
     "man/ct_chemical_property_experimental_name.Rd": "9a9469054f4ccc6a196ad8292c1d723663a463cfdffa3e95cc756b9ad735db23",
     "man/ct_chemical_property_experimental_search_by_dtxsid.Rd": "35078c77541cdbee9946a121977b5e442bcb966d9b4b67f370d154dcc4008b53",
     "man/ct_chemical_property_experimental_search_by_dtxsid_bulk.Rd": "bbcbbde4fcf21a24feabc086320fc612b24f72c1b8ac3dc2dcdb53079a79a140",
@@ -3759,6 +3856,8 @@
     "man/ct_chemical_search_start_with.Rd": "af3722bf980291306a3a21a3bced1287df19882bf2dad27bdf75c29833dc5627",
     "man/ct_chemical_synonym_search_by_dtxsid.Rd": "9a4fe0a85e19ba36bda476d6cd4c4f848633c458eadc05430a74100ea41921a2",
     "man/ct_chemical_synonym_search_by_dtxsid_bulk.Rd": "e3fee0a5e35c2e2d31bf00777f603479752390d5f6d206cc55dd2e086e55dd1a",
+    "man/ct_chemical_wikipedia_by_dtxsid.Rd": "a877ce461d448100fc0bcafef4d06bccd2baef840ba4f5641fcf01eb3dce56b7",
+    "man/ct_chemical_wikipedia_by_dtxsid_bulk.Rd": "b2a910400b99ad716f7e933393771d7240a7c0846ca0a3e0029c1f6e5f4d7e03",
     "man/ct_classify.Rd": "155c254e9547ae13b0e33d5e527743c5e7cd12d5a7563626b1e6fcb841488efc",
     "man/ct_exposure_ccd_chem_weight_fractions_search_by_dtxsid.Rd": "1609360f883cf651d53464cdd03e3024741e357b05df1a38eeeee6c97b255db0",
     "man/ct_exposure_ccd_functional_use_search_by_dtxsid.Rd": "713084e96ec06ebfc0ba474fd87ed7c77e1912a03a7af4e906b86c5520bd2083",
@@ -3947,10 +4046,10 @@
     "schema/chemi_toxprints_prod.json": "ec06631508780ed4b0accc3afc4f1c2afa7d6dd86aafd97039c8d90693ee70da",
     "schema/chemi_webtest_prod.json": "1f09783af1a8084952b6f2e448f4e672fb1a25c98154e525a1b1b922f1f9fcf3",
     "schema/cts-reviewed.json": "1f1c721681fc2640267a78fc04f0f9d16c0aedddd9d316fb0733c4e49e373209",
-    "schema/ctx_bioactivity_prod.json": "f4464f8b3cef99c4447a0b5db905d71475a8ff4e5804d61324cb85d72d37c3f5",
-    "schema/ctx_chemical_prod.json": "bb45195d49c9bec334449f4c7d23283f609523120f3b075982e99acd56414f9e",
-    "schema/ctx_exposure_prod.json": "1af4a35e7998d2a1a00a675ae3da850164b2afa2dd595f4be6cb3b4b37ed582d",
-    "schema/ctx_hazard_prod.json": "32d868c25d6685de99f41470c3ae0724a675578a48e6e385172de18e2b3ce299",
+    "schema/ctx_bioactivity_prod.json": "e8ce8bb05996371acde3d580050b81f0c4ca92e230085823699f41d48add1df4",
+    "schema/ctx_chemical_prod.json": "3d34019ba464bff3632473b1cc2d6f4cbc74b1e07f26d9c262108a530246048d",
+    "schema/ctx_exposure_prod.json": "b3b6eae40239f5ce8699ddd56937fd7fb04c73c376e223362dcce43e893f639c",
+    "schema/ctx_hazard_prod.json": "661a8c8483aafbe352572f507e65b077e3b3929e64e24b76269a5ac6227c291b",
     "schema/epi_suite_prod.json": "9141ea5d85e794624dee3e964b1946d85fc94b2edc2c036e36a4deaa96f0a539",
     "schema/pubchem-reviewed.json": "ec4ee5c2c6b10c63248dfaa2f6f1b3198b6b6ebe9cfb11422d52de3adead5a9e",
     "specmill.yml": "0a9215eb43626036231bf400919d629995bfb3d0fee166099eeb86e2eee98f2e",
@@ -5489,6 +5588,7 @@
     },
     "schema/ctx_chemical_prod.json": {
       "keys": [
+        "GET /chemical/all",
         "GET /chemical/count/by-exact-formula/{formula}",
         "GET /chemical/count/by-msready-formula/{formula}",
         "POST /chemical/detail/search/by-dtxcid/",
@@ -5504,11 +5604,16 @@
         "GET /chemical/fate/summary/predicted/search/",
         "GET /chemical/fate/summary/search/",
         "GET /chemical/fate/summary/search/by-dtxsid/{dtxsid}",
+        "GET /chemical/file/image/generate",
         "GET /chemical/file/image/search/by-dtxcid/{dtxcid}",
         "GET /chemical/file/image/search/by-dtxsid/{dtxsid}",
         "GET /chemical/file/image/search/by-gsid/{gsid}",
         "GET /chemical/file/mol/search/by-dtxcid/{dtxcid}",
         "GET /chemical/file/mol/search/by-dtxsid/{dtxsid}",
+        "GET /chemical/file/mrv/search/by-dtxcid/{dtxcid}",
+        "GET /chemical/file/mrv/search/by-dtxsid/{dtxsid}",
+        "POST /chemical/ghslink/to-dtxsid/",
+        "GET /chemical/ghslink/to-dtxsid/{dtxsid}",
         "GET /chemical/list/all",
         "GET /chemical/list/chemicals/search/by-listname/{list}",
         "GET /chemical/list/chemicals/search/contain/{list}/{word}",
@@ -5523,6 +5628,9 @@
         "GET /chemical/msready/search/by-formula/{formula}",
         "POST /chemical/msready/search/by-mass/",
         "GET /chemical/msready/search/by-mass/{start}/{end}",
+        "GET /chemical/opsin/to-inchi/{name}",
+        "GET /chemical/opsin/to-inchikey/{name}",
+        "GET /chemical/opsin/to-smiles/{name}",
         "GET /chemical/property/experimental/name",
         "POST /chemical/property/experimental/search/by-dtxsid/",
         "GET /chemical/property/experimental/search/by-dtxsid/{dtxsid}",
@@ -5543,9 +5651,14 @@
         "GET /chemical/search/equal/{word}",
         "GET /chemical/search/start-with/{word}",
         "POST /chemical/synonym/search/by-dtxsid/",
-        "GET /chemical/synonym/search/by-dtxsid/{dtxsid}"
+        "GET /chemical/synonym/search/by-dtxsid/{dtxsid}",
+        "POST /chemical/wikipedia/by-dtxsid/",
+        "GET /chemical/wikipedia/by-dtxsid/{dtxsid}"
       ],
       "functions": {
+        "GET /chemical/all": [
+          "ct_chemical_all"
+        ],
         "GET /chemical/count/by-exact-formula/{formula}": [
           "ct_chemical_count_by_exact_formula"
         ],
@@ -5591,6 +5704,9 @@
         "GET /chemical/fate/summary/search/by-dtxsid/{dtxsid}": [
           "ct_chemical_fate_summary_search_by_dtxsid"
         ],
+        "GET /chemical/file/image/generate": [
+          "ct_chemical_file_image_generate"
+        ],
         "GET /chemical/file/image/search/by-dtxcid/{dtxcid}": [
           "ct_chemical_file_image_search_by_dtxcid"
         ],
@@ -5605,6 +5721,18 @@
         ],
         "GET /chemical/file/mol/search/by-dtxsid/{dtxsid}": [
           "ct_chemical_file_mol_search_by_dtxsid"
+        ],
+        "GET /chemical/file/mrv/search/by-dtxcid/{dtxcid}": [
+          "ct_chemical_file_mrv_search_by_dtxcid"
+        ],
+        "GET /chemical/file/mrv/search/by-dtxsid/{dtxsid}": [
+          "ct_chemical_file_mrv_search_by_dtxsid"
+        ],
+        "POST /chemical/ghslink/to-dtxsid/": [
+          "ct_chemical_ghslink_to_dtxsid_bulk"
+        ],
+        "GET /chemical/ghslink/to-dtxsid/{dtxsid}": [
+          "ct_chemical_ghslink_to_dtxsid"
         ],
         "GET /chemical/list/all": [
           "ct_chemical_list_all"
@@ -5647,6 +5775,15 @@
         ],
         "GET /chemical/msready/search/by-mass/{start}/{end}": [
           "ct_chemical_msready_search_by_mass"
+        ],
+        "GET /chemical/opsin/to-inchi/{name}": [
+          "ct_chemical_opsin_to_inchi"
+        ],
+        "GET /chemical/opsin/to-inchikey/{name}": [
+          "ct_chemical_opsin_to_inchikey"
+        ],
+        "GET /chemical/opsin/to-smiles/{name}": [
+          "ct_chemical_opsin_to_smiles"
         ],
         "GET /chemical/property/experimental/name": [
           "ct_chemical_property_experimental_name"
@@ -5710,6 +5847,12 @@
         ],
         "GET /chemical/synonym/search/by-dtxsid/{dtxsid}": [
           "ct_chemical_synonym_search_by_dtxsid"
+        ],
+        "POST /chemical/wikipedia/by-dtxsid/": [
+          "ct_chemical_wikipedia_by_dtxsid_bulk"
+        ],
+        "GET /chemical/wikipedia/by-dtxsid/{dtxsid}": [
+          "ct_chemical_wikipedia_by_dtxsid"
         ]
       }
     },

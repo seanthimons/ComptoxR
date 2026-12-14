@@ -1133,9 +1133,14 @@
     }
   },
   "info": {
-    "description": "The CTX Exposure API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Exposure API provides programmtic access to exposure data through a set of endpoints.",
+    "contact": {
+      "email": "",
+      "name": "",
+      "url": ""
+    },
+    "description": "The CTX Exposure API is part of US EPA's Computational Toxicology and Exposure APIs. The CTX Exposure API provides programmatic access to exposure data through a set of endpoints.",
     "title": "Computational Toxicology and Exposure (CTX) APIs - CTX Exposure API",
-    "version": "1.1.1"
+    "version": "1.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2356,12 +2361,20 @@
   ],
   "tags": [
     {
+      "description": "Collection of endpoints with list presence data, reflecting the occurrence of chemicals on lists present in publicly available documents (sourced from a variety of federal and state agencies and trade associations). These lists are tagged with List Presence Keywords (LPKs) which is a controlled vocabulary developed by EPA that describe broad use information for a chemical useful for general categorization of chemicals across uses, populations, and/or regulatory groups. These curated data are sourced from US EPA's Chemicals and Products Database (CPDat).",
+      "name": "List Presence Resource"
+    },
+    {
+      "description": "Collection of endpoints used to populate CompTox Chemicals Dashboard (CCD) Exposure tabs.",
+      "name": "CCD Data Resource"
+    },
+    {
       "description": "Collection of endpoints with functional use data. Functional use describes a chemical's role in a product or process, which can help determine exposure pathways used to assess chemical exposure. These curated data are sourced from US EPA's Chemicals and Products Database (CPDat).",
       "name": "Functional Use Resource"
     },
     {
-      "description": "Collection of endpoints with list presence data, reflecting the occurrence of chemicals on lists present in publicly available documents (sourced from a variety of federal and state agencies and trade associations). These lists are tagged with List Presence Keywords (LPKs) which is a controlled vocabulary developed by EPA that describe broad use information for a chemical useful for general categorization of chemicals across uses, populations, and/or regulatory groups. These curated data are sourced from US EPA's Chemicals and Products Database (CPDat).",
-      "name": "List Presence Resource"
+      "description": "Collection of endpoints with harmonized data from the Multimedia Monitoring Database (MMDB) to inform on chemical presence in various media like air, water, soil, and human tissues.",
+      "name": "MMDB Resource"
     },
     {
       "description": "Collection of endpoints pertaining to product data. These data provide information on how chemicals are used in commerce or by consumers as well as weight fractions of ingredients in products, where available. These curated data are sourced from US EPA's Chemicals and Products Database (CPDat).",
@@ -2378,14 +2391,6 @@
     {
       "description": "Collection of endpoints for general prediction data. SEEM (Systematic Empirical Evaluation of Models) is a framework developed by the US EPA to predict exposure to chemicals across the general population and demographic subsets of the US.",
       "name": "General Exposure Prediction Resource"
-    },
-    {
-      "description": "Collection of endpoints with harmonized data from the Multimedia Monitoring Database (MMDB) to inform on chemical presence in various media like air, water, soil, and human tissues.",
-      "name": "MMDB Resource"
-    },
-    {
-      "description": "Collection of endpoints used to populate CompTox Chemicals Dashboard (CCD) Exposure tabs.",
-      "name": "CCD Data Resource"
     }
   ]
 }

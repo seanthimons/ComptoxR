@@ -7,6 +7,14 @@ chemi_classyfire:
   post_combine:
     - format_classyfire_result
 
+ct_chemical_ghslink_to_dtxsid_bulk:
+  test_args:
+    body: [DTXSID7020182, DTXSID9020112]
+
+ct_chemical_wikipedia_by_dtxsid_bulk:
+  test_args:
+    body: [DTXSID7020182, DTXSID9020112]
+
 ct_chemical_list_all:
   bespoke_test: "tests/testthat/test-native_ctx_list_all.R"
   extra_params:
