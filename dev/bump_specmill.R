@@ -2,8 +2,9 @@
 #
 # Usage: Rscript dev/bump_specmill.R [ref] [--review=<text>]
 #
-# `ref` is any commit-ish in the specmill clone at SPECMILL_SOURCE_REPO
-# (default ../specmill), after `git fetch origin`; it defaults to origin/main.
+# `ref` is a release tag (vX.Y.Z) in the specmill clone at SPECMILL_SOURCE_REPO
+# (default ../specmill), after `git fetch --tags origin`; it defaults to the
+# newest release tag. Unreleased commits are refused: pin releases only.
 # The script rewrites dev/specmill-lock.json, installs and verifies the new
 # toolkit, re-emits the request helper, records the adoption in
 # dev/specmill-342/adoption.json, regenerates wrappers and tests, and runs the
@@ -32,7 +33,7 @@ if (any(flags & !grepl('^--review=', args)) || sum(!flags) > 1L) {
 }
 review <- sub('^--review=', '', args[flags])
 review <- review[nzchar(review)]
-ref <- c(args[!flags], 'origin/main')[[1L]]
+ref <- args[!flags]
 repo <- normalizePath(Sys.getenv('SPECMILL_SOURCE_REPO', '../specmill'), mustWork = TRUE)
 lock <- 'dev/specmill-lock.json'
 helper <- 'R/z_specmill_request.R'
@@ -41,8 +42,13 @@ adoption_path <- 'dev/specmill-342/adoption.json'
 if (length(system2('git', c('status', '--porcelain'), stdout = TRUE))) {
   stop('Commit or stash ComptoxR changes, including untracked files, first.')
 }
-fetched <- tryCatch(git(repo, 'fetch', '--quiet', 'origin'), error = identity)
+fetched <- tryCatch(git(repo, 'fetch', '--quiet', '--tags', 'origin'), error = identity)
 if (inherits(fetched, 'error')) warning('Could not fetch specmill; using the local clone as is.')
+release <- '^v[0-9]+\\.[0-9]+\\.[0-9]+$'
+if (!length(ref)) ref <- c(grep(release, git(repo, 'tag', '--list', shQuote('v*'), '--sort=-v:refname'), value = TRUE), 'none')[[1L]]
+if (!grepl(release, ref) || !length(git(repo, 'tag', '--list', shQuote(ref)))) {
+  stop('`', ref, '` is not a specmill release tag (vX.Y.Z). Pin releases only.')
+}
 commit <- git(repo, 'rev-parse', '--verify', shQuote(paste0(ref, '^{commit}')))
 pin <- jsonlite::read_json(lock)
 if (identical(pin$source_commit, commit)) stop('specmill is already pinned to ', commit, '.')
@@ -50,6 +56,7 @@ if (identical(pin$source_commit, commit)) stop('specmill is already pinned to ',
 description <- read.dcf(textConnection(git(repo, 'show', paste0(commit, ':DESCRIPTION'))))
 old_version <- pin$version
 pin$version <- unname(description[1L, 'Version'])
+pin$source_tag <- ref
 pin$source_commit <- commit
 archive <- tempfile(fileext = '.tar')
 pin$source_archive_sha256 <- archive_specmill(repo, commit, archive)

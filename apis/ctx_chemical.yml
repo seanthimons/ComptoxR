@@ -10,6 +10,9 @@ authentication:
   api_key: ctx
 # why: released CTX wrappers chunk vector input at batch_limit (default 100) and drop failed chunks.
 defaults:
+  server:
+    resolver: .ct_server_url
+    key: ctx_burl
   batch:
     max_items: 100
     split: true
@@ -22,6 +25,7 @@ groups:
     # Route -> wrapper name. Defaults follow naming='path' (see dev/specmill-333/SELECTION.md);
     # entries marked '# why' deviate from that default.
     names:
+      GET /chemical/all: ct_chemical_all
       GET /chemical/count/by-exact-formula/{formula}: ct_chemical_count_by_exact_formula
       GET /chemical/count/by-msready-formula/{formula}: ct_chemical_count_by_msready_formula
       GET /chemical/detail/search/by-dtxcid/{dtxcid}: ct_chemical_detail_search_by_dtxcid
@@ -33,11 +37,15 @@ groups:
       GET /chemical/fate/summary/predicted/search/: ct_chemical_fate_summary_predicted_search
       GET /chemical/fate/summary/search/: ct_chemical_fate_summary_search
       GET /chemical/fate/summary/search/by-dtxsid/{dtxsid}: ct_chemical_fate_summary_search_by_dtxsid
+      GET /chemical/file/image/generate: ct_chemical_file_image_generate
       GET /chemical/file/image/search/by-dtxcid/{dtxcid}: ct_chemical_file_image_search_by_dtxcid
       GET /chemical/file/image/search/by-dtxsid/{dtxsid}: ct_chemical_file_image_search_by_dtxsid
       GET /chemical/file/image/search/by-gsid/{gsid}: ct_chemical_file_image_search_by_gsid
       GET /chemical/file/mol/search/by-dtxcid/{dtxcid}: ct_chemical_file_mol_search_by_dtxcid
       GET /chemical/file/mol/search/by-dtxsid/{dtxsid}: ct_chemical_file_mol_search_by_dtxsid
+      GET /chemical/file/mrv/search/by-dtxcid/{dtxcid}: ct_chemical_file_mrv_search_by_dtxcid
+      GET /chemical/file/mrv/search/by-dtxsid/{dtxsid}: ct_chemical_file_mrv_search_by_dtxsid
+      GET /chemical/ghslink/to-dtxsid/{dtxsid}: ct_chemical_ghslink_to_dtxsid
       GET /chemical/list/all: ct_chemical_list_all
       GET /chemical/list/chemicals/search/by-listname/{list}: ct_chemical_list_chemicals_search_by_listname
       GET /chemical/list/chemicals/search/contain/{list}/{word}: ct_chemical_list_chemicals_search_contain
@@ -50,6 +58,9 @@ groups:
       GET /chemical/msready/search/by-dtxcid/{dtxcid}: ct_chemical_msready_search_by_dtxcid
       GET /chemical/msready/search/by-formula/{formula}: ct_chemical_msready_search_by_formula
       GET /chemical/msready/search/by-mass/{start}/{end}: ct_chemical_msready_search_by_mass
+      GET /chemical/opsin/to-inchi/{name}: ct_chemical_opsin_to_inchi
+      GET /chemical/opsin/to-inchikey/{name}: ct_chemical_opsin_to_inchikey
+      GET /chemical/opsin/to-smiles/{name}: ct_chemical_opsin_to_smiles
       GET /chemical/property/experimental/name: ct_chemical_property_experimental_name
       GET /chemical/property/experimental/search/by-dtxsid/{dtxsid}: ct_chemical_property_experimental_search_by_dtxsid
       GET /chemical/property/experimental/search/by-range/{propertyName}/{start}/{end}: ct_chemical_property_experimental_search_by_range
@@ -66,10 +77,12 @@ groups:
       GET /chemical/search/equal/{word}: ct_chemical_search_equal
       GET /chemical/search/start-with/{word}: ct_chemical_search_start_with
       GET /chemical/synonym/search/by-dtxsid/{dtxsid}: ct_chemical_synonym_search_by_dtxsid
+      GET /chemical/wikipedia/by-dtxsid/{dtxsid}: ct_chemical_wikipedia_by_dtxsid
       POST /chemical/detail/search/by-dtxcid/: ct_chemical_detail_search_by_dtxcid_bulk
       POST /chemical/detail/search/by-dtxsid/: ct_chemical_detail_search_by_dtxsid_bulk
       POST /chemical/extra-data/search/by-dtxsid/: ct_chemical_extra_data_search_by_dtxsid_bulk
       POST /chemical/fate/search/by-dtxsid/: ct_chemical_fate_search_by_dtxsid_bulk
+      POST /chemical/ghslink/to-dtxsid/: ct_chemical_ghslink_to_dtxsid_bulk
       POST /chemical/msready/search/by-dtxcid/: ct_chemical_msready_search_by_dtxcid_bulk
       POST /chemical/msready/search/by-mass/: ct_chemical_msready_search_by_mass_bulk
       POST /chemical/property/experimental/search/by-dtxsid/: ct_chemical_property_experimental_search_by_dtxsid_bulk
@@ -77,6 +90,7 @@ groups:
       POST /chemical/search/by-msready-formula/: ct_chemical_search_by_msready_formula_bulk
       POST /chemical/search/equal/: ct_chemical_search_equal_bulk
       POST /chemical/synonym/search/by-dtxsid/: ct_chemical_synonym_search_by_dtxsid_bulk
+      POST /chemical/wikipedia/by-dtxsid/: ct_chemical_wikipedia_by_dtxsid_bulk
     operations:
       # why: server resolver keeps the user-overridable base URL option; response policy keeps the released result shape; batching keeps the released vector fan-out and error handling; docs keep the released title, return and examples; accepts the released identifier/query input forms
       GET /chemical/count/by-exact-formula/{formula}:
@@ -264,6 +278,7 @@ groups:
           dtxsid: .ct_legacy_query
       # why: server resolver keeps the user-overridable base URL option; batching keeps the released vector fan-out and error handling; docs keep the released title, return and examples; accepts the released identifier/query input forms; request arguments pin the released wire call; result formatter keeps the released output; hooks/extra arguments come from inst/hook_config.yml
       GET /chemical/file/image/search/by-dtxcid/{dtxcid}:
+        exclude_parameters: [Image Format]
         server:
           resolver: .ct_server_url
           key: ctx_burl
@@ -323,6 +338,7 @@ groups:
         result_formatter: format_image_results
       # why: server resolver keeps the user-overridable base URL option; batching keeps the released vector fan-out and error handling; docs keep the released title, return and examples; accepts the released identifier/query input forms; request arguments pin the released wire call; result formatter keeps the released output; hooks/extra arguments come from inst/hook_config.yml; renamed from ct_chemical_file_image_search
       GET /chemical/file/image/search/by-dtxsid/{dtxsid}:
+        exclude_parameters: [Image Format]
         server:
           resolver: .ct_server_url
           key: ctx_burl
@@ -382,6 +398,7 @@ groups:
         result_formatter: format_image_results
       # why: server resolver keeps the user-overridable base URL option; batching keeps the released vector fan-out and error handling; docs keep the released title, return and examples; accepts the released identifier/query input forms; request arguments pin the released wire call; result formatter keeps the released output; hooks/extra arguments come from inst/hook_config.yml
       GET /chemical/file/image/search/by-gsid/{gsid}:
+        exclude_parameters: [Image Format]
         server:
           resolver: .ct_server_url
           key: ctx_burl
@@ -1243,6 +1260,10 @@ groups:
         normalize_inputs:
           word: .ct_legacy_query
       # why: server resolver keeps the user-overridable base URL option; response policy keeps the released result shape; batching keeps the released vector fan-out and error handling; post-processing still runs when a hook skips the request; post-processing state carries hook data; docs keep the released title, return and examples; accepts the released identifier/query input forms
+      # why: concurrency 16 from a live probe on 2026-11-25 (1,404 GETs per level, testing_chemicals names/CAS/DTXSIDs):
+      # level 1 = 21 req/s, 16 = 57, 32 = 65, 64-256 = ~74 (plateau). No 429, 5xx or rate-limit headers at any level up to 256.
+      # 16 takes ~2.7x of the ~3.5x available; the throttle sits at the measured plateau so it never binds below it.
+      # Parallel execution needs max_retries: 0 (specmill rule).
       GET /chemical/search/equal/{word}:
         server:
           resolver: .ct_server_url
@@ -1252,6 +1273,12 @@ groups:
           fan_out: word
           on_error: drop
           empty: .ct_empty_table
+          concurrency: 16
+        request_controls:
+          max_retries: 0
+          throttle:
+            capacity: 75
+            fill_time_s: 1
         post_on_skip: no
         post_state: parameters
         docs:

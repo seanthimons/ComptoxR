@@ -65,7 +65,7 @@ not switch endpoint settings based on the date.
 
 Wrappers are generated from the approved production schemas with the pinned
 `specmill` toolkit. [Building ComptoxR from schemas](building-from-schemas.html)
-covers the toolkit, generation, tests, local clients and the Specmill pin.
+covers the toolkit, generation, tests, non-production schemas and the Specmill pin.
 Run `dev/check_public_api.R` before proposing a change.
 
 ## Which checks run, and when
