@@ -2,11 +2,28 @@
 
 # ComptoxR NEWS
 
-## Unreleased
+## v4.0.11 (2026-12-14)
+
+#### Release notes
 
 - Added 11 CTX chemical wrappers for paged chemical details, structure files,
   OPSIN conversions, and GHS links from PubChem and Wikipedia. Existing image
   lookups still request PNG.
+
+<!-- end release notes -->
+
+#### New features
+
+- sync main and generate 11 chemical wrappers with Specmill 0.5.4
+  ([d708fd9](https://github.com/seanthimons/ComptoxR/tree/d708fd9297a674254f2341ae1f6ea63a93e7c342))
+
+#### Other changes
+
+- bump version to 4.0.11 \[skip ci\]
+  ([54ecac3](https://github.com/seanthimons/ComptoxR/tree/54ecac3158f8fc28c63f3c5ed0e466dd5a717cfd))
+
+Full set of changes:
+[`v4.0.10...v4.0.11`](https://github.com/seanthimons/ComptoxR/compare/v4.0.10...v4.0.11)
 
 ## v4.0.10 (2026-12-08)
 
@@ -21,6 +38,11 @@
 
 <!-- end release notes -->
 
+#### Docs
+
+- update NEWS.md for v4.0.10 \[skip ci\]
+  ([17ef91b](https://github.com/seanthimons/ComptoxR/tree/17ef91b33cb9958d82ff60ed0d59179a74f49ef2))
+
 #### Other changes
 
 - bump version to 4.0.10 \[skip ci\]
@@ -28,6 +50,8 @@
 - pin specmill v0.5.4 release; release-tag-only pins in bump and CI
   (#410)
   ([fc0b63c](https://github.com/seanthimons/ComptoxR/tree/fc0b63c275f67464fb6b834cb25fd0df9ad57efb))
+- update API schemas, regenerate Specmill wrappers and tests
+  ([a2a7f81](https://github.com/seanthimons/ComptoxR/tree/a2a7f8106d12436d842721c533d22f39e39e6d71))
 - remove unused dev scripts and stale ignore rules (#408)
   ([6018781](https://github.com/seanthimons/ComptoxR/tree/6018781e475bedf5f8fc1112ff67082a4870a32e))
 
@@ -100,6 +124,8 @@ Full set of changes:
 
 - bump version to 4.0.8 \[skip ci\]
   ([6e042ea](https://github.com/seanthimons/ComptoxR/tree/6e042ea11ee3ed278281661f384b9f70a05d28fd))
+- sync integration with main v4.0.7 and set dev version 4.0.7.9000
+  ([d7bac25](https://github.com/seanthimons/ComptoxR/tree/d7bac2564173b5da77a55574a3e4619a07a0f5a9))
 
 Full set of changes:
 [`v4.0.7...v4.0.8`](https://github.com/seanthimons/ComptoxR/compare/v4.0.7...v4.0.8)
@@ -138,6 +164,8 @@ Full set of changes:
 
 - bump version to 4.0.7 \[skip ci\]
   ([25f7a5c](https://github.com/seanthimons/ComptoxR/tree/25f7a5cf2feb4860edbe16557d8ddb420524b017))
+- set integration to dev version 4.0.6.9000
+  ([e07a0ca](https://github.com/seanthimons/ComptoxR/tree/e07a0ca92fe7c4f134229e05f6bba556b90fcd82))
 
 Full set of changes:
 [`v4.0.6...v4.0.7`](https://github.com/seanthimons/ComptoxR/compare/v4.0.6...v4.0.7)
