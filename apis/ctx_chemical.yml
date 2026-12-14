@@ -965,6 +965,13 @@ groups:
                     location: header
                     name: x-api-key
                     envvar: ctx_api_key
+      # why: CTX labels unquoted OPSIN strings as application/json.
+      GET /chemical/opsin/to-inchi/{name}:
+        response_policy: .ct_opsin_response
+      GET /chemical/opsin/to-inchikey/{name}:
+        response_policy: .ct_opsin_response
+      GET /chemical/opsin/to-smiles/{name}:
+        response_policy: .ct_opsin_response
       # why: server resolver keeps the user-overridable base URL option; response policy keeps the released result shape; docs keep the released title, return and examples
       GET /chemical/property/experimental/name:
         server:

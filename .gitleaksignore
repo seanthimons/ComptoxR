@@ -63,3 +63,5 @@ ab04f0a59004e9a689bbc3939a131badbab67487:dev/reports/migration/baseline-files.cs
 6d25bdd8ff24210d3a4e3ffbbdce75196e918d1a:.specmill/manifest.json:generic-api-key:2851
 6d25bdd8ff24210d3a4e3ffbbdce75196e918d1a:.specmill/manifest.json:generic-api-key:2855
 6d25bdd8ff24210d3a4e3ffbbdce75196e918d1a:.specmill/manifest.json:generic-api-key:2862
+# Verified Specmill SHA-256 for the OPSIN InChIKey wrapper.
+395623f0670e40b51222a66f944b4897a6060cbf:.specmill/manifest.json:generic-api-key:3261
