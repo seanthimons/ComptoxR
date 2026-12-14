@@ -1,9 +1,9 @@
 {
   "artifact_schema": "unit_test_readiness_audit/v1",
   "metadata": {
-    "generated_at_utc": "2026-11-05T18:37:26Z",
-    "source_branch": "chore/specmill-0.2.0-validate-182",
-    "source_commit": "37637f198ab1d6d6c3c7753eda7041dca448c120",
+    "generated_at_utc": "2026-12-14T16:42:48Z",
+    "source_branch": "automated/schema-update",
+    "source_commit": "a2a7f8106d12436d842721c533d22f39e39e6d71",
     "issue": {
       "github_issue": 180,
       "bean": "ComptoxR-wsxo",
@@ -29,40 +29,40 @@
       "parse_error": null
     },
     "fixtures": "tests/testthat/fixtures/**/*.yml",
-    "workflows": [".github/workflows/api-compatibility-probe.yml", ".github/workflows/build-package.yaml", ".github/workflows/commit-lint.yaml", ".github/workflows/coverage-check.yml", ".github/workflows/cran-readiness.yml", ".github/workflows/db-dsstox.yml", ".github/workflows/db-ecotox-source-only.yml", ".github/workflows/db-toxval.yml", ".github/workflows/gitleaks.yaml", ".github/workflows/pipeline-tests.yml", ".github/workflows/pkgdown.yaml", ".github/workflows/publish-integration-package.yaml", ".github/workflows/publish-rolling-package.yaml", ".github/workflows/r-cmd-check.yaml", ".github/workflows/rebase-WIP-branches.yml", ".github/workflows/record-cassettes.yml", ".github/workflows/release.yaml", ".github/workflows/schema-check.yml", ".github/workflows/specmill-maintenance.yml", ".github/workflows/test-coverage.yml", ".github/workflows/test-quick.yml"],
+    "workflows": [".github/workflows/add-to-project.yaml", ".github/workflows/api-compatibility-probe.yml", ".github/workflows/build-package.yaml", ".github/workflows/commit-lint.yaml", ".github/workflows/coverage-check.yml", ".github/workflows/cran-readiness.yml", ".github/workflows/db-dsstox.yml", ".github/workflows/db-ecotox-source-only.yml", ".github/workflows/db-toxval.yml", ".github/workflows/gitleaks.yaml", ".github/workflows/pipeline-tests.yml", ".github/workflows/pkgdown.yaml", ".github/workflows/publish-integration-package.yaml", ".github/workflows/publish-rolling-package.yaml", ".github/workflows/r-cmd-check.yaml", ".github/workflows/rebase-WIP-branches.yml", ".github/workflows/record-cassettes.yml", ".github/workflows/release.yaml", ".github/workflows/schema-check.yml", ".github/workflows/specmill-maintenance.yml", ".github/workflows/test-coverage.yml", ".github/workflows/test-quick.yml"],
     "coverage_files": [".github/badges/ccd-coverage.json", ".github/badges/chemi-coverage.json", "codecov.yml", "schema/coverage_baseline.json"],
     "docs": "dev/TESTING_GUIDE.md"
   },
   "inventory": {
     "namespace": {
-      "exports_total": 504,
-      "function_exports_total": 502,
+      "exports_total": 518,
+      "function_exports_total": 516,
       "operator_exports": ["%>%", "%ni%"],
       "s3_methods_total": 2,
       "s3_methods": ["base::format,rd_section_apiStage", "print,genra_prediction"]
     },
     "files": {
-      "r_files": 507,
-      "rd_files": 544,
-      "test_files": 344,
+      "r_files": 522,
+      "rd_files": 558,
+      "test_files": 358,
       "test_helpers": 8,
       "test_tool_files": 0,
       "fixture_yaml_files": 0,
-      "workflow_files": 21
+      "workflow_files": 22
     },
     "test_style": {
-      "generated_header_test_files": 2,
-      "non_generated_header_test_files": 342,
-      "backticked_endpoint_call_files": 62,
+      "generated_header_test_files": 13,
+      "non_generated_header_test_files": 345,
+      "backticked_endpoint_call_files": 65,
       "generated_backticked_endpoint_call_files": 0,
-      "non_generated_backticked_endpoint_call_files": 62,
+      "non_generated_backticked_endpoint_call_files": 65,
       "files_with_without_parameters_generated_case": 1,
       "generated_files_with_without_parameters_case": 0,
       "non_generated_files_with_without_parameters_case": 1,
       "files_using_vcr": 0,
       "generated_files_using_vcr": 0,
       "non_generated_files_using_vcr": 0,
-      "files_using_mocked_bindings": 308,
+      "files_using_mocked_bindings": 322,
       "files_using_skip_on_cran": 0,
       "files_using_skip_if_no_key": 1,
       "files_using_skip_if_offline": 2,
@@ -77,10 +77,11 @@
         "contract-ct": 125,
         "contract-chemi": 94,
         "native": 48,
+        "ct": 17,
         "chemi": 12,
         "contract-epi": 11,
-        "ct": 6,
         "hooks": 4,
+        "cts": 3,
         "endpoint": 3,
         "genra": 3,
         "api": 2,
@@ -114,7 +115,7 @@
       },
       "exports": {
         "chemi": 290,
-        "ct": 143,
+        "ct": 154,
         "epi": 15,
         "dss": 10,
         "eco": 9,
@@ -122,6 +123,7 @@
         "genra": 4,
         "pretty": 4,
         "pubchem": 4,
+        "cts": 3,
         "run": 3,
         "api": 1,
         "as": 1,
@@ -140,10 +142,10 @@
   },
   "comparisons": {
     "exports_vs_tests": {
-      "function_exports": 502,
-      "exports_with_named_test_file": 10,
+      "function_exports": 516,
+      "exports_with_named_test_file": 24,
       "exports_without_named_test_file": 492,
-      "exports_with_test_reference": 501,
+      "exports_with_test_reference": 515,
       "exports_without_test_reference": 1,
       "intentionally_excluded_exports": 1,
       "export_gaps_after_exclusions": 0,
@@ -189,9 +191,17 @@
           "gaps_after_exclusions": 0
         },
         "ct": {
-          "exports": 143,
-          "named_test_files": 2,
-          "test_references": 143,
+          "exports": 154,
+          "named_test_files": 13,
+          "test_references": 154,
+          "intentionally_excluded": 0,
+          "without_test_reference": 0,
+          "gaps_after_exclusions": 0
+        },
+        "cts": {
+          "exports": 3,
+          "named_test_files": 3,
+          "test_references": 3,
           "intentionally_excluded": 0,
           "without_test_reference": 0,
           "gaps_after_exclusions": 0
@@ -2408,7 +2418,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi_descriptor_smiles_hooks.R", "tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-chemi_resolver_getsimilaritymap_sort.R", "tests/testthat/test-chemi_resolver_transformations.R", "tests/testthat/test-hooks_compound.R", "tests/testthat/test-hooks_hazard.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_four_calculations.R", "tests/testthat/test-native_resolved_http.R", "tests/testthat/test-native_resolved_payloads.R", "tests/testthat/test-native_safety_rqcodes.R", "tests/testthat/test-native_similaritymap_state.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi_descriptor_smiles_hooks.R", "tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-chemi_resolver_getsimilaritymap_sort.R", "tests/testthat/test-chemi_resolver_transformations.R", "tests/testthat/test-cts_metabolizer_run.R", "tests/testthat/test-hooks_compound.R", "tests/testthat/test-hooks_hazard.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_classifier_bodies.R", "tests/testthat/test-native_four_calculations.R", "tests/testthat/test-native_resolved_http.R", "tests/testthat/test-native_resolved_payloads.R", "tests/testthat/test-native_safety_rqcodes.R", "tests/testthat/test-native_similaritymap_state.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -3563,6 +3573,16 @@
           "exclusion": []
         },
         {
+          "export": "ct_chemical_all",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_all.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_all.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
           "export": "ct_chemical_count_by_exact_formula",
           "family": "ct",
           "named_test_file": false,
@@ -3713,6 +3733,16 @@
           "exclusion": []
         },
         {
+          "export": "ct_chemical_file_image_generate",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_file_image_generate.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_file_image_generate.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
           "export": "ct_chemical_file_image_search_by_dtxcid",
           "family": "ct",
           "named_test_file": false,
@@ -3759,6 +3789,46 @@
           "named_test_files": [],
           "literal_test_reference": true,
           "literal_reference_files": ["tests/testthat/test-chemi_search.R", "tests/testthat/test-contract-ct_chemical_file_mol_search_by_dtxsid.R", "tests/testthat/test-ctx_file_downloads.R", "tests/testthat/test-native_file_media.R"],
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_file_mrv_search_by_dtxcid",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxcid.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxcid.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_file_mrv_search_by_dtxsid",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxsid.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_file_mrv_search_by_dtxsid.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_ghslink_to_dtxsid",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_ghslink_to_dtxsid.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_ghslink_to_dtxsid.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_ghslink_to_dtxsid_bulk",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_ghslink_to_dtxsid_bulk.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_ghslink_to_dtxsid_bulk.R",
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -3899,6 +3969,36 @@
           "named_test_files": [],
           "literal_test_reference": true,
           "literal_reference_files": ["tests/testthat/test-contract-ct_chemical_msready_search_by_mass_bulk.R", "tests/testthat/test-ctx_native_special_requests.R"],
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_opsin_to_inchi",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_opsin_to_inchi.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_opsin_to_inchi.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_opsin_to_inchikey",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_opsin_to_inchikey.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_opsin_to_inchikey.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_opsin_to_smiles",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_opsin_to_smiles.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_opsin_to_smiles.R",
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -4109,6 +4209,26 @@
           "named_test_files": [],
           "literal_test_reference": true,
           "literal_reference_files": ["tests/testthat/test-contract-ct_chemical_synonym_search_by_dtxsid_bulk.R", "tests/testthat/test-plumber_ctx_mock.R"],
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_wikipedia_by_dtxsid",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "ct_chemical_wikipedia_by_dtxsid_bulk",
+          "family": "ct",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid_bulk.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-ct_chemical_wikipedia_by_dtxsid_bulk.R",
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -4689,6 +4809,36 @@
           "named_test_files": "tests/testthat/test-ct_similar.R",
           "literal_test_reference": true,
           "literal_reference_files": ["tests/testthat/test-ct_related_compatibility.R", "tests/testthat/test-ct_similar.R", "tests/testthat/test-genra_predict.R"],
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "cts_metabolizer",
+          "family": "cts",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-cts_metabolizer.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-cts_metabolizer.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "cts_metabolizer_inputs",
+          "family": "cts",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-cts_metabolizer_inputs.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-cts_metabolizer_inputs.R",
+          "intentionally_excluded": false,
+          "exclusion": []
+        },
+        {
+          "export": "cts_metabolizer_run",
+          "family": "cts",
+          "named_test_file": true,
+          "named_test_files": "tests/testthat/test-cts_metabolizer_run.R",
+          "literal_test_reference": true,
+          "literal_reference_files": "tests/testthat/test-cts_metabolizer_run.R",
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -5407,6 +5557,18 @@
     },
     "workflows": {
       "workflow_files": [
+        {
+          "file": ".github/workflows/add-to-project.yaml",
+          "runs_devtools_test": false,
+          "runs_targeted_test_file": false,
+          "runs_package_check": false,
+          "uses_covr": false,
+          "uses_ctx_api_key_secret": false,
+          "has_workflow_dispatch": false,
+          "has_pull_request": false,
+          "has_push": false,
+          "has_matrix": false
+        },
         {
           "file": ".github/workflows/api-compatibility-probe.yml",
           "runs_devtools_test": false,

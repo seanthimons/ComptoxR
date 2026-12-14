@@ -2,6 +2,108 @@
 
 # ComptoxR NEWS
 
+## Unreleased
+
+- Added 11 CTX chemical wrappers for paged chemical details, structure files,
+  OPSIN conversions, and GHS links from PubChem and Wikipedia. Existing image
+  lookups still request PNG.
+
+## v4.0.10 (2026-12-08)
+
+#### Release notes
+
+- Generated wrappers now send whole-number arguments as exact digits
+  (`3000000000`, not `3e+09`) in query strings, paths and form bodies.
+- With `timeout = Inf`, a request that cannot connect now says that curl's
+  connect timeout still applies, instead of a generic connection error.
+- The Specmill toolkit is pinned to the v0.5.4 release. Pin bumps and CI now
+  accept only Specmill release tags, not bare commits.
+
+<!-- end release notes -->
+
+#### Other changes
+
+- bump version to 4.0.10 \[skip ci\]
+  ([d598ad0](https://github.com/seanthimons/ComptoxR/tree/d598ad0e8c82704e10ad9e08af103c38d06f88ef))
+- pin specmill v0.5.4 release; release-tag-only pins in bump and CI
+  (#410)
+  ([fc0b63c](https://github.com/seanthimons/ComptoxR/tree/fc0b63c275f67464fb6b834cb25fd0df9ad57efb))
+- remove unused dev scripts and stale ignore rules (#408)
+  ([6018781](https://github.com/seanthimons/ComptoxR/tree/6018781e475bedf5f8fc1112ff67082a4870a32e))
+
+Full set of changes:
+[`v4.0.9...v4.0.10`](https://github.com/seanthimons/ComptoxR/compare/v4.0.9...v4.0.10)
+
+## v4.0.9 (2026-11-27)
+
+#### Release notes
+
+- Restore the EPA CTS metabolizer endpoints. `cts_metabolizer_run()` accepts
+  one SMILES or DTXSID and raises an R error when CTS reports a failed calculation.
+
+<!-- end release notes -->
+
+#### New features
+
+- restore CTS metabolizer endpoints (#406)
+  ([791dd6b](https://github.com/seanthimons/ComptoxR/tree/791dd6b01d49936e52b33997f719b3d635da2512))
+
+#### Docs
+
+- update NEWS.md for v4.0.9 \[skip ci\]
+  ([951a852](https://github.com/seanthimons/ComptoxR/tree/951a85243eac43f8e2e59a359cffe40aa647f7cc))
+
+#### Other changes
+
+- bump version to 4.0.9 \[skip ci\]
+  ([809e053](https://github.com/seanthimons/ComptoxR/tree/809e053ba335fa427b5caf634d2360fd61db240a))
+
+Full set of changes:
+[`v4.0.8...v4.0.9`](https://github.com/seanthimons/ComptoxR/compare/v4.0.8...v4.0.9)
+
+## v4.0.8 (2026-11-25)
+
+#### Release notes
+
+- `ct_chemical_search_equal()` now sends up to 16 requests at once, and a
+  vector of 351 names finishes in about half the time. Pass the whole vector
+  in one call to benefit. To lower the ceiling for a session, use
+  `options(comptoxr_native.ct_request.batching = list(concurrency = n))`;
+  `n = 1` turns it off, and values above 16 are capped. Setting
+  `max_retries` in `options(comptoxr_native.request = ...)` sends batches
+  one at a time so retries still apply.
+- HTTP errors that the server returns as `application/problem+json` now
+  include the server's title, detail and request id in the error message.
+- ComptoxR now requires httr2 1.3.0 or later.
+- specmill 0.5.1 is now the pinned generator. The three
+  `ct_hazard_toxref_*_search_by_study_type()` wrappers stop with a clear
+  error when `all_pages = TRUE` and `pageNumber` is `NULL`.
+
+<!-- end release notes -->
+
+#### New features
+
+- parallel batches for ct_chemical_search_equal (#404)
+  ([0e5563f](https://github.com/seanthimons/ComptoxR/tree/0e5563fc1bd4a77bc1d59a9985845b814b00b0b8))
+
+#### CI
+
+- add new issues to the Tooling project (#403)
+  ([0d6cd1d](https://github.com/seanthimons/ComptoxR/tree/0d6cd1d04ed6571a476a986a66ccda1759076885))
+
+#### Docs
+
+- update NEWS.md for v4.0.8 \[skip ci\]
+  ([1e3e8e4](https://github.com/seanthimons/ComptoxR/tree/1e3e8e407f2728a14206cd4266dd549804261999))
+
+#### Other changes
+
+- bump version to 4.0.8 \[skip ci\]
+  ([6e042ea](https://github.com/seanthimons/ComptoxR/tree/6e042ea11ee3ed278281661f384b9f70a05d28fd))
+
+Full set of changes:
+[`v4.0.7...v4.0.8`](https://github.com/seanthimons/ComptoxR/compare/v4.0.7...v4.0.8)
+
 ## v4.0.7 (2026-11-24)
 
 #### Release notes
@@ -21,6 +123,16 @@
 
 - add ignore_case, fields and best_match options to dss_resolve() (#400)
   ([2dea292](https://github.com/seanthimons/ComptoxR/tree/2dea292d292b92111176d6c09507fbe60eae3a7e))
+
+#### CI
+
+- bump peter-evans/create-pull-request
+  ([1a20dd6](https://github.com/seanthimons/ComptoxR/tree/1a20dd64f1169dcce392f2fe6877bc7884d0bb08))
+
+#### Docs
+
+- update NEWS.md for v4.0.7 \[skip ci\]
+  ([c63ff7d](https://github.com/seanthimons/ComptoxR/tree/c63ff7d98f398386f04cdd68b1bdeb8946e4e113))
 
 #### Other changes
 

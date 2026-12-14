@@ -1,6 +1,6 @@
 name: Set up pinned specmill
 description: >
-  Installs Air and the specmill revision pinned in dev/specmill-lock.json,
+  Installs Air and the specmill release pinned in dev/specmill-lock.json,
   verifies it, and puts its library on R_LIBS. Run after checkout and R setup.
 
 runs:
@@ -11,23 +11,40 @@ runs:
       with:
         version: '0.11.0'
 
-    - name: Read reviewed specmill revision
+    - name: Read reviewed specmill release
       id: specmill-pin
       shell: Rscript {0}
       run: |
         pin <- jsonlite::read_json("dev/specmill-lock.json")
+        if (!isTRUE(grepl("^v[0-9]+\\.[0-9]+\\.[0-9]+$", pin$source_tag))) {
+          stop("dev/specmill-lock.json must pin a specmill release tag (vX.Y.Z); run dev/bump_specmill.R <tag>.")
+        }
         stopifnot(grepl("^[0-9a-f]{40}$", pin$source_commit))
-        cat(paste0("revision=", pin$source_commit, "\n"),
+        cat(paste0("release=", pin$source_tag, "\n"),
+            paste0("commit=", pin$source_commit, "\n"),
             paste0("library=", file.path(getwd(), "dev/specmill-pilot/artifacts/toolkit-library", pin$version), "\n"),
             file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE, sep = "")
 
-    - name: Check out pinned specmill source
+    - name: Check out pinned specmill release
       uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       with:
         repository: seanthimons/specmill
-        ref: ${{ steps.specmill-pin.outputs.revision }}
+        ref: refs/tags/${{ steps.specmill-pin.outputs.release }}
         path: dev/specmill-pilot/artifacts/toolkit-source
         persist-credentials: false
+
+    # A moved tag would otherwise surface later as an archive checksum mismatch.
+    - name: Check release tag still matches the lock
+      shell: bash
+      env:
+        RELEASE: ${{ steps.specmill-pin.outputs.release }}
+        EXPECTED: ${{ steps.specmill-pin.outputs.commit }}
+      run: |
+        actual="$(git -C dev/specmill-pilot/artifacts/toolkit-source rev-parse HEAD)"
+        if [ "$actual" != "$EXPECTED" ]; then
+          echo "::error::specmill $RELEASE now points to $actual, but dev/specmill-lock.json records $EXPECTED. Re-run dev/bump_specmill.R $RELEASE after reviewing the retag."
+          exit 1
+        fi
 
     # Installs the pinned revision's own Imports, so a pin bump needs no
     # workflow edit when specmill adds a dependency.

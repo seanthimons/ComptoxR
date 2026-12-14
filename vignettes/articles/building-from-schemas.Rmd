@@ -252,13 +252,9 @@ lists, re-run `Rscript dev/install_specmill.R`, and point `R_LIBS` back at
 the restored version's toolkit library. CI reads the pin from the
 lock, so a bump needs no workflow edits.
 
-## A separate local client
+## Development and staging schemas
 
 Development or staging schemas, and clients generated from them, stay outside
-every public ComptoxR checkout. To build one, source
-`dev/generate_local_client.R` and call `generate_local_client()` with explicit
-input and output roots, a schema file, a base URL, and a distinct package
-name; `dev/verify_local_client.R` checks the result. See
-[`dev/LOCAL_CLIENTS.md`](https://github.com/seanthimons/ComptoxR/blob/main/dev/LOCAL_CLIENTS.md).
-To promote an operation into ComptoxR, regenerate it here from its approved
-production schema; never copy a local client's files into the package.
+every public ComptoxR checkout. To promote an operation into ComptoxR,
+regenerate it here from its approved production schema; never copy generated
+files from another client into the package.

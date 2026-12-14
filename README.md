@@ -13,6 +13,9 @@ CompTox Chemical Dashboard and related products. It is intended for students,
 scientists, and other users who want to work with EPA chemical data without
 writing HTTP requests themselves.
 
+**Experimental status.** ComptoxR is experimental. The U.S. EPA has not
+formally reviewed or sanctioned this package.
+
 Start with the [ComptoxR package site](https://seanthimons.github.io/ComptoxR/),
 which includes a getting-started guide, tutorials, and function reference.
 
