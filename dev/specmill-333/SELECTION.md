@@ -40,19 +40,25 @@ keyed by route, or by wrapper name when more than one wrapper shares a route.
 
 ## Deferrals
 
-Specmill's manifest defers ten operations until their production schemas are fixed. The
+Specmill's manifest defers twelve operations pending upstream fixes. The
 reasons are recorded in `.specmill/manifest.json`:
 
 - `chemi_amos`: six POST routes
 - `chemi_chet`: `GET /chemicals/chemical_DL`
 - `chemi_resolver`: `POST /api/resolver/getsimilaritylist`
 - `chemi_services`: `preflight` and `universalpreflight`
+- `ctx_chemical`: `GET /chemical/all` and `GET /chemical/file/image/generate`.
+  Before restoring either export, verify pagination across pages or rendering from
+  SMILES against EPA ([#409](https://github.com/seanthimons/ComptoxR/issues/409)).
+  A schema change triggers a retry even if the live service still fails. For a
+  server-only fix, use `dev/generate_specmill.R --apply --clear='<operation id>'`
+  and update the endpoint policy test after verification.
 
 ## Unresolved schema contracts (#328)
 
 Gaps between the production schemas and what Specmill can generate:
 
-- **Deferred operations.** The ten operations above stay deferred, and each one retries automatically when its schema fingerprint changes. Resolver `getsimilaritylist` is also tracked upstream as specmill#165. The `preflight` routes need multipart upload support (specmill#28).
+- **Deferred operations.** Each operation retries automatically when its schema fingerprint changes. Resolver `getsimilaritylist` is also tracked upstream as specmill#165. The `preflight` routes need multipart upload support (specmill#28).
 - **No production schema.** `ct_related()` and `ct_similar()` call legacy dashboard routes that no production schema describes. They are hand-written and call `.ct_request()` directly. PubChem has no production schema, so it is generated from the first-party overlay `schema/pubchem-reviewed.json`.
 - **Relative or missing schema servers.** Many chemi and EPI schemas give either a relative server URL or a Swagger `host` without a usable origin. Specmill reports this as "requires a recorded origin or explicit base URL override". This is not a defect: generated wrappers resolve the base URL at runtime from the `chemi_burl`/`epi_burl` settings, which `chemi_server()` and `epi_server()` set.
 
