@@ -177,6 +177,16 @@
   .ct_tidy(response, context, decode)
 }
 
+# OPSIN sends plain identifiers with a JSON content type and an empty body for no match.
+.ct_opsin_response <- function(response, context, decode) {
+  observe_api_responses(list(response))
+  if (context$status != 200L || context$media != "application/json" || !httr2::resp_has_body(response)) {
+    return(decode())
+  }
+  value <- httr2::resp_body_string(response)
+  if (startsWith(trimws(value), '"')) decode() else value
+}
+
 # Specmill response policy for file endpoints: text (mol) as a string, images as magick objects.
 .ct_file <- function(response, context, decode) {
   observe_api_responses(list(response))

@@ -36,4 +36,5 @@ test_that("ct_chemical_opsin_to_inchikey passes request metadata to helper", {
   expect_true("query" %in% names(call))
   expect_true(is.null(call[["query"]]) || length(call[["query"]]) >= 0)
   expect_null(call[["body"]])
+  expect_equal(call[["response_policy"]], ".ct_opsin_response")
 })

@@ -1,3 +1,9 @@
+test_that('CTX endpoints with known upstream failures stay off the public API', {
+  # A schema edit can trigger a Specmill retry before EPA fixes the service (#409).
+  deferred <- c('ct_chemical_all', 'ct_chemical_file_image_generate')
+  expect_length(intersect(deferred, getNamespaceExports('ComptoxR')), 0L)
+})
+
 test_that('banned endpoints cannot be selected or exported', {
   root <- test_path('../..')
   skip_if_not(file.exists(file.path(root, 'specmill.yml')), 'needs the source checkout; specmill.yml is not in the built package')

@@ -161,8 +161,11 @@ Rscript dev/generate_specmill.R --apply --clear="<service> <METHOD> <path>"
 Rscript dev/generate_specmill.R --apply --prune="<service> <METHOD> <path>"
 ```
 
-Deferred operations are retried automatically when their schema fingerprint
-changes.
+Deferral preserves existing wrappers. To withdraw a wrapper temporarily, combine
+`--enroll` and `--prune` for the same operation. Check the plan for any tests
+that need pruning by file path. Specmill retries deferred operations when their
+schema fingerprint changes. Verify live behavior before restoring an endpoint
+deferred for a service failure.
 
 ## 5. Tests
 
@@ -205,8 +208,8 @@ Rscript dev/cran_readiness.R     # CRAN-safe lane: no key, no network, no databa
   and their Plumber servers.
 - **`ct_related()` and `ct_similar()`**: they call dashboard routes that no
   production schema describes, and call `.ct_request()` directly.
-- **Deferred operations**: ten operations, listed in `SELECTION.md`, have no
-  wrapper until their production schemas are fixed.
+- **Deferred operations** listed in `SELECTION.md` await upstream schema or
+  service fixes.
 
 If Specmill can't express a feature, or can't reproduce an existing wrapper's
 behaviour, **fix it upstream**. Open an issue in
