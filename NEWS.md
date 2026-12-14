@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- **Reissued v4.0.11.** If you installed the original v4.0.11, reinstall
+  from the updated archive to receive these corrections.
 - Fixed the three CTX OPSIN conversions for responses where EPA labels plain
   InChI, InChIKey and SMILES strings as JSON.
 - Temporarily withdrew `ct_chemical_all()` and `ct_chemical_file_image_generate()`
