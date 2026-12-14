@@ -27,6 +27,25 @@
 - sync main and generate 11 chemical wrappers with Specmill 0.5.4
   ([d708fd9](https://github.com/seanthimons/ComptoxR/tree/d708fd9297a674254f2341ae1f6ea63a93e7c342))
 
+#### Bug fixes
+
+- defer chemical pagination and image generation in Specmill
+  ([e5c93b7](https://github.com/seanthimons/ComptoxR/tree/e5c93b7cc08d333982aada9fcc7daf0b40f6c1cc))
+- decode unquoted OPSIN results from the chemical API
+  ([395623f](https://github.com/seanthimons/ComptoxR/tree/395623f0670e40b51222a66f944b4897a6060cbf))
+
+#### CI
+
+- exempt the verified OPSIN InChIKey checksum from Gitleaks
+  ([d785858](https://github.com/seanthimons/ComptoxR/tree/d785858069bc0941dc558692336259bb4015e5fe))
+
+#### Docs
+
+- flag the v4.0.11 reissue for existing installations
+  ([8ddb656](https://github.com/seanthimons/ComptoxR/tree/8ddb656f95f0db3bad4bc4bc59242e4d9ac1643a))
+- update NEWS.md for v4.0.11 \[skip ci\]
+  ([6ec69d4](https://github.com/seanthimons/ComptoxR/tree/6ec69d493baf1a5ce466551973f2f6bf0714cf57))
+
 #### Other changes
 
 - bump version to 4.0.11 \[skip ci\]
