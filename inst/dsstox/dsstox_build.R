@@ -19,6 +19,7 @@
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
     for (fn in c(
+      ".DB_STORAGE_VERSION",
       ".dsstox_latest_upstream_entry",
       ".dsstox_upstream_version_from_entry",
       ".db_is_missing_string",
@@ -131,34 +132,6 @@
     data_files <- all_data_files
   }
 
-  # Partition by format
-  file_exts <- tolower(tools::file_ext(data_files))
-  csv_files <- data_files[file_exts %in% c("csv", "tsv")]
-  xlsx_files <- data_files[file_exts %in% c("xlsx", "xls")]
-
-  # Convert XLSX/XLS to temp CSVs
-  if (length(xlsx_files) > 0) {
-    cli::cli_alert_info("Converting {length(xlsx_files)} Excel file(s) to CSV.")
-    converted_csvs <- vapply(
-      xlsx_files,
-      function(f) {
-        tmp <- tempfile(fileext = ".csv")
-        df <- readxl::read_excel(f, col_types = "text", na = c("-", ""))
-        readr::write_csv(df, tmp)
-        tmp
-      },
-      character(1),
-      USE.NAMES = FALSE
-    )
-    csv_files <- c(csv_files, converted_csvs)
-  }
-
-  if (length(csv_files) == 0) {
-    cli::cli_abort("No ingestible data files found after format resolution.")
-  }
-
-  cli::cli_alert_info("Ingesting {length(csv_files)} file(s) via DuckDB.")
-
   # -- DuckDB pipeline --------------------------------------------------------
 
   # Remove existing DB if present (we're rebuilding)
@@ -169,101 +142,25 @@
   dsstox_db <- DBI::dbConnect(
     duckdb::duckdb(),
     dbdir = output_path,
-    read_only = FALSE
+    read_only = FALSE,
+    config = list(storage_compatibility_version = .DB_STORAGE_VERSION)
   )
   on.exit(DBI::dbDisconnect(dsstox_db, shutdown = TRUE), add = TRUE)
 
-  # Read all CSVs into staging table
-  csv_list_sql <- paste0("'", gsub("\\\\", "/", csv_files), "'", collapse = ", ")
-
-  DBI::dbExecute(
-    dsstox_db,
-    paste0(
-      "CREATE TABLE dsstox_raw AS
-   SELECT * FROM read_csv(
-     [",
-      csv_list_sql,
-      "],
-     all_varchar = true,
-     union_by_name = true,
-     parallel = false,
-     null_padding = true,
-     nullstr = ['-', '']
-   )"
-    )
-  )
-
+  .dsstox_ingest(dsstox_db, data_files)
   raw_count <- DBI::dbGetQuery(dsstox_db, "SELECT count(*) AS n FROM dsstox_raw")$n
   cli::cli_alert_success("Loaded {format(raw_count, big.mark = ',')} raw rows.")
 
-  expected_min <- length(csv_files) * 10000L
+  expected_min <- length(data_files) * 10000L
   if (raw_count < expected_min) {
     cli::cli_abort(c(
       "Row count sanity check failed.",
-      "x" = "Loaded {format(raw_count, big.mark=',')} rows from {length(csv_files)} files.",
+      "x" = "Loaded {format(raw_count, big.mark=',')} rows from {length(data_files)} files.",
       "i" = "Expected at least {format(expected_min, big.mark=',')}."
     ))
   }
 
-  # Transform to long form
-  DBI::dbExecute(
-    dsstox_db,
-    "CREATE TABLE dsstox AS
-   WITH
-   base AS (
-     SELECT DTXSID, PREFERRED_NAME, CASRN, INCHIKEY, IUPAC_NAME,
-            SMILES, MOLECULAR_FORMULA, IDENTIFIER
-     FROM dsstox_raw
-   ),
-   exploded AS (
-     SELECT
-       DTXSID, PREFERRED_NAME, CASRN, INCHIKEY, IUPAC_NAME,
-       SMILES, MOLECULAR_FORMULA,
-       TRIM(id.ident) AS IDENTIFIER,
-       TRIM(UPPER(id.ident)) AS ident_upper
-     FROM base,
-     LATERAL unnest(string_split(COALESCE(IDENTIFIER, ''), '|')) AS id(ident)
-     WHERE TRIM(COALESCE(id.ident, '')) != ''
-     UNION ALL
-     SELECT
-       DTXSID, PREFERRED_NAME, CASRN, INCHIKEY, IUPAC_NAME,
-       SMILES, MOLECULAR_FORMULA,
-       NULL AS IDENTIFIER, NULL AS ident_upper
-     FROM base
-     WHERE IDENTIFIER IS NULL
-   ),
-   filtered AS (
-     SELECT * FROM exploded
-     WHERE IDENTIFIER IS NULL
-        OR (CASRN != IDENTIFIER AND CASRN != ident_upper)
-   ),
-   unpivoted AS (
-     SELECT DISTINCT DTXSID, parent_col, values
-     FROM filtered
-     UNPIVOT (
-       values FOR parent_col IN (
-         PREFERRED_NAME, CASRN, MOLECULAR_FORMULA, INCHIKEY,
-         IUPAC_NAME, SMILES, ident_upper, IDENTIFIER
-       )
-     )
-     WHERE values IS NOT NULL
-   )
-   SELECT
-     DTXSID, parent_col, values,
-     CASE parent_col
-       WHEN 'PREFERRED_NAME'    THEN 1
-       WHEN 'CASRN'             THEN 2
-       WHEN 'MOLECULAR_FORMULA' THEN 3
-       WHEN 'INCHIKEY'          THEN 4
-       WHEN 'IUPAC_NAME'        THEN 5
-       WHEN 'SMILES'            THEN 6
-       WHEN 'ident_upper'       THEN 7
-       WHEN 'IDENTIFIER'        THEN 8
-     END AS sort_order
-   FROM unpivoted
-   ORDER BY DTXSID, sort_order"
-  )
-
+  .dsstox_lookup(dsstox_db)
   final_count <- DBI::dbGetQuery(dsstox_db, "SELECT count(*) AS n FROM dsstox")$n
   cli::cli_alert_success("Built dsstox table: {format(final_count, big.mark = ',')} rows.")
 
@@ -283,14 +180,118 @@
   DBI::dbWriteTable(dsstox_db, "_metadata", metadata, overwrite = TRUE)
   .db_write_version_sidecar(output_path, dss_version)
 
-  # Clean up temp XLSX conversions
-  if (length(xlsx_files) > 0) {
-    file.remove(converted_csvs)
-  }
-
   cli::cli_alert_success("DSSTox database saved to {.path {output_path}}")
 
   invisible(output_path)
+}
+
+.dsstox_ingest <- function(dsstox_db, data_files) {
+  # Partition by format
+  file_exts <- tolower(tools::file_ext(data_files))
+  csv_files <- data_files[file_exts %in% c("csv", "tsv")]
+  xlsx_files <- data_files[file_exts %in% c("xlsx", "xls")]
+
+  # Convert XLSX/XLS to temp CSVs
+  if (length(xlsx_files) > 0) {
+    cli::cli_alert_info("Converting {length(xlsx_files)} Excel file(s) to CSV.")
+    converted_csvs <- vapply(
+      xlsx_files,
+      function(f) {
+        tmp <- tempfile(fileext = ".csv")
+        df <- readxl::read_excel(f, col_types = "text", na = c("-", ""))
+        readr::write_csv(df, tmp, na = "")
+        tmp
+      },
+      character(1),
+      USE.NAMES = FALSE
+    )
+    on.exit(unlink(converted_csvs), add = TRUE)
+    csv_files <- c(csv_files, converted_csvs)
+  }
+
+  if (length(csv_files) == 0) {
+    cli::cli_abort("No ingestible data files found after format resolution.")
+  }
+
+  cli::cli_alert_info("Ingesting {length(csv_files)} file(s) via DuckDB.")
+
+  # The EPA CCD CSV dump uses whole-field NA for missing structure data
+  # and identifier lists. Other exports and individual synonyms can contain
+  # literal NA. Normalize before splitting or uppercasing (Na is sodium).
+  csv_list_sql <- paste(DBI::dbQuoteString(dsstox_db, csv_files), collapse = ", ")
+  DBI::dbExecute(
+    dsstox_db,
+    paste0(
+      "CREATE TABLE dsstox_raw AS
+       WITH source AS (
+         SELECT *, regexp_full_match(parse_filename(filename), 'DSSToxCCDdump[0-9]*[.]csv', 'i') AS ccd
+         FROM read_csv(
+           [",
+      csv_list_sql,
+      "],
+           filename = true,
+           all_varchar = true,
+           union_by_name = true,
+           parallel = false,
+           null_padding = true,
+           nullstr = ['-', '']
+         )
+       )
+       SELECT DTXSID, PREFERRED_NAME, CASRN,
+              CASE WHEN ccd AND INCHIKEY = 'NA' THEN NULL ELSE INCHIKEY END AS INCHIKEY,
+              CASE WHEN ccd AND IUPAC_NAME = 'NA' THEN NULL ELSE IUPAC_NAME END AS IUPAC_NAME,
+              CASE WHEN ccd AND SMILES IN ('NA', 'NULL') THEN NULL ELSE SMILES END AS SMILES,
+              CASE WHEN ccd AND MOLECULAR_FORMULA = 'NA' THEN NULL ELSE MOLECULAR_FORMULA END AS MOLECULAR_FORMULA,
+              CASE WHEN ccd AND IDENTIFIER = 'NA' THEN NULL ELSE IDENTIFIER END AS IDENTIFIER
+       FROM source"
+    )
+  )
+}
+
+.dsstox_lookup <- function(dsstox_db) {
+  # Transform to long form
+  DBI::dbExecute(
+    dsstox_db,
+    "CREATE TABLE dsstox AS
+   WITH
+   synonyms AS (
+     SELECT DTXSID, CASRN, TRIM(unnest(string_split(IDENTIFIER, '|'))) AS ident
+     FROM dsstox_raw
+   ),
+   unpivoted AS (
+     SELECT DISTINCT DTXSID, parent_col, values
+     FROM dsstox_raw
+     UNPIVOT (
+       values FOR parent_col IN (
+         PREFERRED_NAME, CASRN, MOLECULAR_FORMULA, INCHIKEY, IUPAC_NAME, SMILES
+       )
+     )
+     UNION ALL
+     SELECT DISTINCT DTXSID, parent_col, values
+     FROM (
+       SELECT DTXSID, ident AS IDENTIFIER, UPPER(ident) AS ident_upper
+       FROM synonyms
+       WHERE ident NOT IN ('', '-')
+         AND CASRN IS DISTINCT FROM ident
+         AND CASRN IS DISTINCT FROM UPPER(ident)
+     )
+     UNPIVOT (values FOR parent_col IN (ident_upper, IDENTIFIER))
+   )
+   SELECT
+     DTXSID, parent_col, values,
+     CASE parent_col
+       WHEN 'PREFERRED_NAME'    THEN 1
+       WHEN 'CASRN'             THEN 2
+       WHEN 'MOLECULAR_FORMULA' THEN 3
+       WHEN 'INCHIKEY'          THEN 4
+       WHEN 'IUPAC_NAME'        THEN 5
+       WHEN 'SMILES'            THEN 6
+       WHEN 'ident_upper'       THEN 7
+       WHEN 'IDENTIFIER'        THEN 8
+     END AS sort_order
+   FROM unpivoted
+   ORDER BY DTXSID, sort_order"
+  )
 }
 
 .build_dsstox_db()

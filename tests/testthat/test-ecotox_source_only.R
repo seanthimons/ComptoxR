@@ -233,6 +233,9 @@ check_ecotox_source_build <- function(path) {
   appendix <- setNames(lapply(app_names, function(x) DBI::dbReadTable(con, x)), sub("app_", "", app_names))
   DBI::dbDisconnect(con, shutdown = TRUE)
   tables$tests$organism_habitat <- "water"
+  tables$tests$exposure_type <- "NR"
+  tables$tests$media_type <- "NONE"
+  tables$results <- rbind(tables$results, transform(tables$results, result_id = 2L, conc1_unit = "NR"))
   tables$species$ecotox_group <- "Fish"
   tables$references <- data.frame(reference_number = 1L, publication_year = "2026")
   tables$duration_unit_codes <- data.frame(code = "h", description = "hours")
@@ -257,6 +260,11 @@ check_ecotox_source_build <- function(path) {
     unzip = function(zipfile, exdir, ...) {
       ascii <- file.path(exdir, "ecotox_ascii_03_12_2026")
       dir.create(ascii)
+      dir.create(file.path(ascii, "validation"))
+      writeLines(
+        c("code|description", "NONE|No substrate", "NR|Not reported", "UKN|Unknown media"),
+        file.path(ascii, "validation", "media_type_codes.txt")
+      )
       for (nm in names(tables)) {
         readr::write_delim(tables[[nm]], file.path(ascii, paste0(nm, ".txt")), delim = "|")
       }
@@ -285,9 +293,19 @@ check_ecotox_source_build <- function(path) {
     built_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = built, read_only = TRUE)
     tryCatch(
       {
+        expect_identical(.db_storage_version(built_con), "v1.0.0")
         expect_false(any(c("lifestage_dictionary", "lifestage_review") %in% DBI::dbListTables(built_con)))
+        tests <- DBI::dbReadTable(built_con, "tests")
+        expect_identical(tests$exposure_type, "NR")
+        expect_identical(tests$media_type, "NONE")
+        expect_setequal(DBI::dbReadTable(built_con, "media_type_codes")$code, c("NONE", "NR", "UKN"))
+        for (table in c("z_unit_intermediate", "unit_conversion")) {
+          units <- DBI::dbReadTable(built_con, table)
+          expect_identical(units$suffix[is.na(units$orig)], NA_character_)
+        }
         withr::with_envvar(c(eco_burl = built), {
           result <- eco_results(casrn = "50-29-3", con = built_con)
+          result <- result[result$result_id == 1, ]
           expect_equal(result$org_lifestage, "New unmapped source term")
           expect_equal(result$organism_lifestage, "L001")
         })
