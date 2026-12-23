@@ -75,7 +75,12 @@
 
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
-    for (fn in c(".db_is_missing_string", ".db_local_recorded_version", ".db_write_version_sidecar")) {
+    for (fn in c(
+      ".db_persist_memory",
+      ".db_is_missing_string",
+      ".db_local_recorded_version",
+      ".db_write_version_sidecar"
+    )) {
       assign(fn, get(fn, envir = ns), envir = env)
     }
     return(invisible(TRUE))
@@ -232,14 +237,26 @@
       tbl_name <- tools::file_path_sans_ext(basename(txt_path))
       cli::cli_text("  {tbl_name}")
 
+      # EPA defines NR as aquatic exposure here and NONE/UKN/UKS as media codes.
+      # Keep the usual missing markers in measurements and unrelated fields.
+      keep <- if (tbl_name == "tests") {
+        list(exposure_type = "NR", media_type = c("NONE", "UKN", "UKS"))
+      }
+      field_codes <- unlist(keep, use.names = FALSE)
       df <- readr::read_delim(
         file = txt_path,
         delim = "|",
         col_types = readr::cols(.default = readr::col_character()),
-        na = na_strings,
+        na = setdiff(na_strings, field_codes),
         locale = readr::locale(encoding = "latin1"),
         show_col_types = FALSE
       )
+      if (length(field_codes) > 0L) {
+        for (field in names(df)) {
+          missing <- df[[field]] %in% setdiff(field_codes, keep[[field]])
+          df[[field]][missing] <- NA_character_
+        }
+      }
       df <- janitor::remove_empty(df, which = "cols")
 
       pq_path <- file.path(eco_files_dir, paste0(tbl_name, ".parquet"))
@@ -265,7 +282,8 @@
         file = txt_path,
         delim = "|",
         col_types = readr::cols(.default = readr::col_character()),
-        na = na_strings,
+        # Code table keys include the source's distinct missing-reason codes.
+        na = if (endsWith(tbl_name, "_codes")) "" else na_strings,
         locale = readr::locale(encoding = "latin1"),
         show_col_types = FALSE
       )
@@ -930,7 +948,7 @@
 
       has_number = stringr::str_detect(raw, pattern = "/\\d+"),
       suffix = stringr::str_extract_all(orig, sym_regex),
-      suffix = purrr::map_chr(suffix, ~ paste(.x, collapse = " ")),
+      suffix = purrr::map_chr(suffix, ~ stringr::str_flatten(.x, collapse = " ")),
       u = raw
     ) |>
     tidyr::separate_wider_delim(
@@ -1087,20 +1105,6 @@
 
   cli::cli_alert_info("Persisting database to disk...")
 
-  # Windows path fix for DuckDB ATTACH
-  safe_output_path <- gsub("\\\\", "/", output_path)
-
-  persist_sql <- glue::glue(
-    "ATTACH '{safe_output_path}' AS ecotox;
-   COPY FROM DATABASE memory TO ecotox;
-   DETACH ecotox;"
-  )
-  DBI::dbExecute(eco_con, persist_sql)
-
-  # Write metadata into the persisted file
-  persist_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = output_path, read_only = FALSE)
-  on.exit(DBI::dbDisconnect(persist_con, shutdown = TRUE), add = TRUE)
-
   metadata <- data.frame(
     key = c("build_date", "ecotox_release", "ecotox_release_date", "builder", "builder_version"),
     value = c(
@@ -1112,7 +1116,8 @@
     ),
     stringsAsFactors = FALSE
   )
-  DBI::dbWriteTable(persist_con, "_metadata", metadata, overwrite = TRUE)
+  DBI::dbWriteTable(eco_con, "_metadata", metadata, overwrite = TRUE)
+  .db_persist_memory(eco_con, output_path)
   .db_write_version_sidecar(output_path, latest_zip)
 
   cli::cli_alert_success(

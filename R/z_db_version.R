@@ -2,6 +2,29 @@
 
 .DB_CLOWDER_DATASET <- "https://clowder.edap-cluster.com/api/datasets/61147fefe4b0856fdc65639b/listAllFiles"
 
+# DuckDB 2.x defaults to a file format that 1.x readers cannot open.
+# Pin the file format at creation, including for attached output databases.
+.DB_STORAGE_VERSION <- "v1.0.0"
+
+.db_storage_version <- function(con) {
+  storage <- DBI::dbGetQuery(
+    con,
+    "SELECT tags['storage_version'] AS version
+     FROM duckdb_databases() WHERE database_name = current_database()"
+  )
+  sub("[+]$", "", storage$version)
+}
+
+.db_persist_memory <- function(con, path) {
+  output <- DBI::dbQuoteString(con, chartr("\\", "/", path))
+  DBI::dbExecute(
+    con,
+    sprintf("ATTACH %s AS persist (STORAGE_VERSION '%s')", output, .DB_STORAGE_VERSION)
+  )
+  on.exit(DBI::dbExecute(con, "DETACH persist"), add = TRUE)
+  DBI::dbExecute(con, "COPY FROM DATABASE memory TO persist")
+}
+
 #' @keywords internal
 .db_trim_scalar <- function(x) {
   if (is.null(x) || length(x) == 0L) {
