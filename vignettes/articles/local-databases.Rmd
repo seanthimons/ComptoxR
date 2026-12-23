@@ -54,23 +54,26 @@ dss_search("benzene", limit = 20)
 dss_resolve("71-43-2")
 ```
 
-## Inspect DSSTox source records
+## Inspect DSSTox properties
 
-New DSSTox builds keep one row per input record in `dsstox_raw`. The table
-retains all source columns as text, including the original identifier list.
-Known missing values are stored as SQL `NULL`. Use `DTXSID` to join these
-records to the `dsstox` lookup used by the search functions.
+New DSSTox builds store one row per source record in `dsstox_properties`.
+Join it to the `dsstox` lookup on `DTXSID` to retrieve `DTXCID`, `AVERAGE_MASS`,
+`MONOISOTOPIC_MASS`, `QSAR_READY_SMILES`, and `MS_READY_SMILES`. All five
+fields use text to preserve source formatting, including decimal precision.
+Missing values and absent columns appear as SQL `NULL`.
 
-Older databases may contain only the lookup and metadata. Check the tables
-and available columns before querying a particular export.
+Ordinary `SMILES` remains searchable in `dsstox`. The five properties are
+excluded from searches. Older databases may lack the properties table.
 
 ```{r}
 con <- dss_connect()
-if (DBI::dbExistsTable(con, "dsstox_raw")) {
-  print(DBI::dbListFields(con, "dsstox_raw"))
+if (DBI::dbExistsTable(con, "dsstox_properties")) {
   print(DBI::dbGetQuery(
     con,
-    "SELECT * FROM dsstox_raw WHERE DTXSID = ?",
+    "SELECT p.*, d.values AS SMILES
+     FROM dsstox_properties p
+     LEFT JOIN dsstox d ON p.DTXSID = d.DTXSID AND d.parent_col = 'SMILES'
+     WHERE p.DTXSID = ?",
     params = list("DTXSID3039242")
   ))
 }
