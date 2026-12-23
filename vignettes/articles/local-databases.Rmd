@@ -54,6 +54,29 @@ dss_search("benzene", limit = 20)
 dss_resolve("71-43-2")
 ```
 
+## Inspect DSSTox source records
+
+New DSSTox builds keep one row per input record in `dsstox_raw`. The table
+retains all source columns as text, including the original identifier list.
+Known missing values are stored as SQL `NULL`. Use `DTXSID` to join these
+records to the `dsstox` lookup used by the search functions.
+
+Older databases may contain only the lookup and metadata. Check the tables
+and available columns before querying a particular export.
+
+```{r}
+con <- dss_connect()
+if (DBI::dbExistsTable(con, "dsstox_raw")) {
+  print(DBI::dbListFields(con, "dsstox_raw"))
+  print(DBI::dbGetQuery(
+    con,
+    "SELECT * FROM dsstox_raw WHERE DTXSID = ?",
+    params = list("DTXSID3039242")
+  ))
+}
+dss_disconnect()
+```
+
 ## Develop ComptoxR
 
 Read the standalone [development lifecycle](development-lifecycle.html) before

@@ -1,6 +1,6 @@
 # DSSTox Database Build Pipeline
 # ================================
-# Downloads DSSTox dump from EPA Clowder, converts to long-form DuckDB.
+# Stores the complete DSSTox records and a long-form lookup in DuckDB.
 # Output: tools::R_user_dir("ComptoxR", "data") / dsstox.duckdb
 #
 # Usage:
@@ -164,8 +164,6 @@
   final_count <- DBI::dbGetQuery(dsstox_db, "SELECT count(*) AS n FROM dsstox")$n
   cli::cli_alert_success("Built dsstox table: {format(final_count, big.mark = ',')} rows.")
 
-  DBI::dbExecute(dsstox_db, "DROP TABLE dsstox_raw")
-
   metadata <- data.frame(
     key = c("build_date", "dsstox_release_date", "dsstox_clowder_id", "builder", "builder_version"),
     value = c(
@@ -222,28 +220,50 @@
   DBI::dbExecute(
     dsstox_db,
     paste0(
-      "CREATE TABLE dsstox_raw AS
-       WITH source AS (
-         SELECT *, regexp_full_match(parse_filename(filename), 'DSSToxCCDdump[0-9]*[.]csv', 'i') AS ccd
-         FROM read_csv(
-           [",
+      "CREATE TEMP VIEW dsstox_source AS
+       SELECT * EXCLUDE (__source_file),
+              regexp_full_match(parse_filename(__source_file), 'DSSToxCCDdump[0-9]*[.]csv', 'i') AS __ccd
+       FROM read_csv(
+         [",
       csv_list_sql,
       "],
-           filename = true,
-           all_varchar = true,
-           union_by_name = true,
-           parallel = false,
-           null_padding = true,
-           nullstr = ['-', '']
-         )
-       )
-       SELECT DTXSID, PREFERRED_NAME, CASRN,
-              CASE WHEN ccd AND INCHIKEY = 'NA' THEN NULL ELSE INCHIKEY END AS INCHIKEY,
-              CASE WHEN ccd AND IUPAC_NAME = 'NA' THEN NULL ELSE IUPAC_NAME END AS IUPAC_NAME,
-              CASE WHEN ccd AND SMILES IN ('NA', 'NULL') THEN NULL ELSE SMILES END AS SMILES,
-              CASE WHEN ccd AND MOLECULAR_FORMULA = 'NA' THEN NULL ELSE MOLECULAR_FORMULA END AS MOLECULAR_FORMULA,
-              CASE WHEN ccd AND IDENTIFIER = 'NA' THEN NULL ELSE IDENTIFIER END AS IDENTIFIER
-       FROM source"
+         filename = '__source_file',
+         all_varchar = true,
+         union_by_name = true,
+         parallel = false,
+         null_padding = true,
+         nullstr = ['-', '']
+       )"
+    )
+  )
+  on.exit(DBI::dbExecute(dsstox_db, "DROP VIEW dsstox_source"), add = TRUE)
+
+  # Normalize only known fields present in this export. Keep other source
+  # columns, including future additions, without indexing them as synonyms.
+  fields <- toupper(DBI::dbListFields(dsstox_db, "dsstox_source"))
+  na_fields <- c(
+    "DTXCID",
+    "INCHIKEY",
+    "IUPAC_NAME",
+    "MOLECULAR_FORMULA",
+    "IDENTIFIER",
+    "AVERAGE_MASS",
+    "MONOISOTOPIC_MASS"
+  )
+  smiles_fields <- c("SMILES", "QSAR_READY_SMILES", "MS_READY_SMILES")
+  replacements <- c(
+    sprintf("CASE WHEN __ccd THEN NULLIF(%1$s, 'NA') ELSE %1$s END AS %1$s", intersect(na_fields, fields)),
+    sprintf(
+      "CASE WHEN __ccd AND %1$s IN ('NA', 'NULL') THEN NULL ELSE %1$s END AS %1$s",
+      intersect(smiles_fields, fields)
+    )
+  )
+  DBI::dbExecute(
+    dsstox_db,
+    paste0(
+      "CREATE TABLE dsstox_raw AS SELECT * EXCLUDE (__ccd) REPLACE (",
+      paste(replacements, collapse = ", "),
+      ") FROM dsstox_source"
     )
   )
 }
