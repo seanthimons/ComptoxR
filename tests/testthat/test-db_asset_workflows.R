@@ -100,3 +100,75 @@ test_that("ECOTOX release selector rejects a missing explicit release", {
     "Requested ECOTOX release was not found"
   )
 })
+
+test_that("DSSTox indexes literal names and identifiers but omits missing values", {
+  skip_if_not_installed("readxl")
+  skip_if_not_installed("readr")
+  path <- asset_project_path("inst", "dsstox", "dsstox_build.R")
+  if (!file.exists(path)) {
+    path <- system.file("dsstox", "dsstox_build.R", package = "ComptoxR")
+  }
+  builder <- asset_load_defs(path, ".build_dsstox_db")
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+
+  dir <- withr::local_tempdir()
+  csv <- file.path(dir, "DSSToxCCDdump13.csv")
+  tsv <- file.path(dir, "other.tsv")
+  header <- "DTXSID,PREFERRED_NAME,CASRN,INCHIKEY,IUPAC_NAME,SMILES,MOLECULAR_FORMULA,IDENTIFIER"
+  writeLines(
+    c(
+      header,
+      "DTXSID3,Polymer,3-00-3,NA,NA,NA,NA,NA",
+      "DTXSID4,NA,4-00-4,-,,NULL,Na,4-00-4 | Na | NA",
+      "DTXSID5,No CAS,,key,control,,,Alias",
+      "DTXSID7,CAS only,7-00-7,,,,,7-00-7 | 7-00-7"
+    ),
+    csv
+  )
+  writeLines(chartr(",", "\t", c(header, "DTXSID6,Other,6-00-6,,NA,-,,NA")), tsv)
+  xlsx <- testthat::test_path("fixtures", "dsstox1.xlsx")
+  builder$.dsstox_ingest(con, c(csv, tsv, xlsx))
+  raw <- DBI::dbGetQuery(con, "SELECT * FROM dsstox_raw ORDER BY DTXSID")
+  expect_identical(raw$IUPAC_NAME, c(NA, "NA", NA, NA, "control", "NA", NA))
+  expect_identical(raw$IDENTIFIER, c(NA, "Na | NA", NA, "4-00-4 | Na | NA", "Alias", "NA", "7-00-7 | 7-00-7"))
+  expect_identical(raw$SMILES, c(NA, "[Na]", NA, NA, NA, NA, NA))
+
+  builder$.dsstox_lookup(con)
+  lookup <- DBI::dbReadTable(con, "dsstox")
+  expect_setequal(lookup$values[lookup$DTXSID == "DTXSID1"], c("Excel blank", "1-00-1"))
+  expect_setequal(lookup$values[lookup$DTXSID == "DTXSID3"], c("Polymer", "3-00-3"))
+  expect_setequal(lookup$DTXSID[lookup$values == "NA"], c("DTXSID2", "DTXSID4", "DTXSID6"))
+  expect_setequal(lookup$DTXSID[lookup$values == "Na"], c("DTXSID2", "DTXSID4"))
+  expect_setequal(lookup$values[lookup$DTXSID == "DTXSID7"], c("CAS only", "7-00-7"))
+  expect_true("Alias" %in% lookup$values)
+  expect_equal(sum(lookup$values == "4-00-4"), 1L)
+})
+
+test_that("ToxVal persists blank and dash cells as NULL without changing literal text", {
+  skip_if_not_installed("readxl")
+  skip_if_not_installed("janitor")
+  path <- asset_project_path("inst", "toxval", "toxval_build.R")
+  if (!file.exists(path)) {
+    path <- system.file("toxval", "toxval_build.R", package = "ComptoxR")
+  }
+  builder <- asset_load_defs(path, ".build_toxval_db")
+  builder$.TOXVAL_MIN_ROWS <- 2L
+  fixture <- testthat::test_path("fixtures", "toxval.xlsx")
+  local_mocked_bindings(
+    req_perform = function(req, path = NULL, ...) {
+      if (!is.null(path)) file.copy(fixture, path)
+    },
+    resp_body_json = function(...) list(list(filename = "toxval_all_res_toxval_v97_0_test.xlsx", id = "test")),
+    .package = "httr2"
+  )
+  db <- file.path(withr::local_tempdir(), "toxval.duckdb")
+  builder$.build_toxval_db(db)
+  con <- DBI::dbConnect(duckdb::duckdb(), db, read_only = TRUE)
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  rows <- DBI::dbGetQuery(con, "SELECT * FROM toxval ORDER BY dtxsid")
+  expect_identical(rows$casrn, c(NA, "2-00-2"))
+  expect_identical(rows$name, c(NA, "Na"))
+  expect_identical(rows$exposure_form, c(NA, "NA"))
+  expect_equal(rows$year, c(NA, 2026))
+})

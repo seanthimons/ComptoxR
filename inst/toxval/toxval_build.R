@@ -259,7 +259,7 @@ if (!exists("%||%", mode = "function", inherits = TRUE)) {
   all_dfs <- purrr::map(downloaded_files, function(path) {
     tryCatch(
       {
-        readxl::read_excel(path, col_types = "text") |>
+        readxl::read_excel(path, col_types = "text", na = c("", "-")) |>
           janitor::clean_names()
       },
       error = function(e) {
