@@ -9,7 +9,52 @@ test_that(".db_rebuild_needed handles the publish gate truth table", {
   expect_equal(over_backstop$reason, "backstop_age")
 })
 
-test_that("upstream version probes return non-empty strings", {
+test_that("Clowder probes select the latest DSSTox CSV archive and ToxVal workbooks", {
+  skip_if_not_installed("lubridate")
+  archive <- function(id, date, type) {
+    list(
+      id = id,
+      filename = paste0("DSSTox_CCD_dump_", type, ".zip"),
+      `date-created` = date,
+      contentType = "multi/files-zipped"
+    )
+  }
+  files <- list(
+    archive("old", "Mon Dec 30 15:00:05 GMT 2024", "CSVs"),
+    archive("current", "Mon Dec 29 15:00:05 GMT 2025", "CSVs"),
+    archive("structures", "Tue Dec 30 15:00:05 GMT 2025", "SDF"),
+    list(filename = "toxval_all_res_toxval_v99_0_a.xlsx"),
+    list(filename = "toxval_all_res_toxval_v100_1_b.xlsx"),
+    list(filename = "toxval_qc_fail_v101_0.xlsx")
+  )
+  httr2::local_mocked_responses(function(req) {
+    expect_identical(req$url, .DB_CLOWDER_DATASET)
+    httr2::response(
+      headers = list(`Content-Type` = "application/json"),
+      body = charToRaw(jsonlite::toJSON(files, auto_unbox = TRUE))
+    )
+  })
+
+  expect_identical(.dsstox_latest_upstream_version(), "Mon Dec 29 15:00:05 GMT 2025|current")
+  expect_identical(.toxval_latest_upstream_version(), "v100_1")
+})
+
+test_that("ECOTOX probe orders ASCII archives by release date", {
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("rvest")
+  html <- '<a href="ecotox_ascii_12_15_2025.zip">old</a>
+           <a href="ecotox_ascii_03_12_2026.zip">current</a>
+           <a href="appendix.xlsx">appendix</a>'
+  httr2::local_mocked_responses(function(req) {
+    expect_identical(req$url, "https://gaftp.epa.gov/ecotox/")
+    httr2::response(headers = list(`Content-Type` = "text/html"), body = charToRaw(html))
+  })
+
+  expect_identical(.ecotox_latest_upstream_version(), "ecotox_ascii_03_12_2026.zip")
+})
+
+test_that("live upstream version probes return non-empty strings", {
+  skip_if_integration_only()
   skip_if_offline()
 
   expect_match(.dsstox_latest_upstream_version(), ".+\\|.+")
