@@ -130,13 +130,19 @@ test_that("DSSTox indexes literal names and identifiers but omits missing values
     ),
     csv
   )
-  writeLines(chartr(",", "\t", c(header, "DTXSID6,Other,6-00-6,,NA,-,,NA")), tsv)
+  tsv_rows <- c(paste0(header, ",MS_READY_SMILES"), "DTXSID6,Other,6-00-6,,NA,-,,NA,NULL")
+  writeLines(chartr(",", "\t", tsv_rows), tsv)
   xlsx <- testthat::test_path("fixtures", "dsstox1.xlsx")
   builder$.dsstox_ingest(con, c(csv, tsv, xlsx))
   raw <- DBI::dbGetQuery(con, "SELECT * FROM dsstox_raw ORDER BY DTXSID")
   expect_identical(raw$IUPAC_NAME, c(NA, "NA", NA, NA, "control", "NA", NA))
   expect_identical(raw$IDENTIFIER, c(NA, "Na | NA", NA, "4-00-4 | Na | NA", "Alias", "NA", "7-00-7 | 7-00-7"))
   expect_identical(raw$SMILES, c(NA, "[Na]", NA, NA, NA, NA, NA))
+  builder$.dsstox_properties(con)
+  properties <- DBI::dbGetQuery(con, "SELECT * FROM dsstox_properties ORDER BY DTXSID")
+  expect_identical(properties$DTXSID, raw$DTXSID)
+  expect_identical(properties$MS_READY_SMILES, c(NA, NA, NA, NA, NA, "NULL", NA))
+  expect_true(all(is.na(properties[c("DTXCID", "AVERAGE_MASS", "MONOISOTOPIC_MASS", "QSAR_READY_SMILES")])))
 
   builder$.dsstox_lookup(con)
   lookup <- DBI::dbReadTable(con, "dsstox")
@@ -149,7 +155,7 @@ test_that("DSSTox indexes literal names and identifiers but omits missing values
   expect_equal(sum(lookup$values == "4-00-4"), 1L)
 })
 
-test_that("DSSTox persists lookups and metadata in the compatible storage format", {
+test_that("DSSTox saves only the five additional properties per source record alongside the lookup", {
   builder <- dsstox_build_defs()
   output_dir <- withr::local_tempdir()
   local_mocked_bindings(R_user_dir = function(...) output_dir, .package = "tools")
@@ -162,8 +168,12 @@ test_that("DSSTox persists lookups and metadata in the compatible storage format
     unzip = function(zipfile, exdir, ...) {
       writeLines(
         c(
-          "DTXSID,PREFERRED_NAME,CASRN,INCHIKEY,IUPAC_NAME,SMILES,MOLECULAR_FORMULA,IDENTIFIER",
-          sprintf("DTXSID%d,Sodium,7440-23-5,,,[Na],Na,", seq_len(10000L))
+          paste0(
+            "DTXSID,PREFERRED_NAME,CASRN,DTXCID,INCHIKEY,IUPAC_NAME,SMILES,MOLECULAR_FORMULA,",
+            "AVERAGE_MASS,MONOISOTOPIC_MASS,QSAR_READY_SMILES,MS_READY_SMILES,IDENTIFIER,EXTRA"
+          ),
+          "DTXSID1,Sodium,7440-23-5,DTXCID01,,,[Na],Na,22.990,22.98976928,[Na+],[Na+].[Cl-],Alias | Na,001",
+          sprintf("DTXSID%d,Sodium,7440-23-5,NA,,,[Na],Na,NA,NA,NA,NULL,,NA", 2:10000)
         ),
         file.path(exdir, "DSSToxCCDdump1.csv")
       )
@@ -174,8 +184,30 @@ test_that("DSSTox persists lookups and metadata in the compatible storage format
   con <- DBI::dbConnect(duckdb::duckdb(), db, read_only = TRUE)
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
   expect_identical(.db_storage_version(con), "v1.0.0")
-  expect_setequal(DBI::dbListTables(con), c("dsstox", "_metadata"))
-  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM dsstox WHERE values = 'Na'")$n, 10000)
+  expect_setequal(DBI::dbListTables(con), c("dsstox", "dsstox_properties", "_metadata"))
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM dsstox_properties")$n, 10000)
+  properties <- DBI::dbGetQuery(
+    con,
+    "SELECT * FROM dsstox_properties WHERE DTXSID IN ('DTXSID1', 'DTXSID2') ORDER BY DTXSID"
+  )
+  expect_identical(
+    names(properties),
+    c("DTXSID", "DTXCID", "AVERAGE_MASS", "MONOISOTOPIC_MASS", "QSAR_READY_SMILES", "MS_READY_SMILES")
+  )
+  expect_identical(properties$DTXCID, c("DTXCID01", NA))
+  expect_identical(properties$AVERAGE_MASS, c("22.990", NA))
+  expect_identical(properties$MONOISOTOPIC_MASS, c("22.98976928", NA))
+  expect_identical(properties$QSAR_READY_SMILES, c("[Na+]", NA))
+  expect_identical(properties$MS_READY_SMILES, c("[Na+].[Cl-]", NA))
+  expect_identical(DBI::dbListFields(con, "dsstox"), c("DTXSID", "parent_col", "values", "sort_order"))
+  smiles <- DBI::dbGetQuery(
+    con,
+    "SELECT d.values FROM dsstox d JOIN dsstox_properties p USING (DTXSID)
+     WHERE p.DTXCID = 'DTXCID01' AND d.parent_col = 'SMILES'"
+  )
+  expect_identical(smiles$values, "[Na]")
+  expect_equal(nrow(dss_query(c("22.990", "DTXCID01", "[Na+]", "[Na+].[Cl-]", "001"), con = con)), 0L)
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM dsstox WHERE values = 'Na'")$n, 10001)
 })
 
 test_that("ToxVal persists blank and dash cells as NULL without changing literal text", {
