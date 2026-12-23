@@ -32,6 +32,14 @@ asset_load_defs <- function(path, skip_calls) {
   env
 }
 
+dsstox_build_defs <- function() {
+  path <- asset_project_path("inst", "dsstox", "dsstox_build.R")
+  if (!file.exists(path)) {
+    path <- system.file("dsstox", "dsstox_build.R", package = "ComptoxR")
+  }
+  asset_load_defs(path, ".build_dsstox_db")
+}
+
 ecotox_build_script_path <- function() {
   source_path <- asset_project_path("inst", "ecotox", "ecotox_build.R")
   if (file.exists(source_path)) {
@@ -104,11 +112,7 @@ test_that("ECOTOX release selector rejects a missing explicit release", {
 test_that("DSSTox indexes literal names and identifiers but omits missing values", {
   skip_if_not_installed("readxl")
   skip_if_not_installed("readr")
-  path <- asset_project_path("inst", "dsstox", "dsstox_build.R")
-  if (!file.exists(path)) {
-    path <- system.file("dsstox", "dsstox_build.R", package = "ComptoxR")
-  }
-  builder <- asset_load_defs(path, ".build_dsstox_db")
+  builder <- dsstox_build_defs()
   con <- DBI::dbConnect(duckdb::duckdb())
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
 
@@ -145,6 +149,35 @@ test_that("DSSTox indexes literal names and identifiers but omits missing values
   expect_equal(sum(lookup$values == "4-00-4"), 1L)
 })
 
+test_that("DSSTox persists lookups and metadata in the compatible storage format", {
+  builder <- dsstox_build_defs()
+  output_dir <- withr::local_tempdir()
+  local_mocked_bindings(R_user_dir = function(...) output_dir, .package = "tools")
+  local_mocked_bindings(
+    .dsstox_latest_upstream_entry = function() list(id = "test", date_created = "2025-12-09"),
+    .package = "ComptoxR"
+  )
+  builder$download.file <- function(url, destfile, ...) file.create(destfile)
+  local_mocked_bindings(
+    unzip = function(zipfile, exdir, ...) {
+      writeLines(
+        c(
+          "DTXSID,PREFERRED_NAME,CASRN,INCHIKEY,IUPAC_NAME,SMILES,MOLECULAR_FORMULA,IDENTIFIER",
+          sprintf("DTXSID%d,Sodium,7440-23-5,,,[Na],Na,", seq_len(10000L))
+        ),
+        file.path(exdir, "DSSToxCCDdump1.csv")
+      )
+    },
+    .package = "utils"
+  )
+  db <- withr::with_dir(output_dir, builder$.build_dsstox_db())
+  con <- DBI::dbConnect(duckdb::duckdb(), db, read_only = TRUE)
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  expect_identical(.db_storage_version(con), "v1.0.0")
+  expect_setequal(DBI::dbListTables(con), c("dsstox", "_metadata"))
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM dsstox WHERE values = 'Na'")$n, 10000)
+})
+
 test_that("ToxVal persists blank and dash cells as NULL without changing literal text", {
   skip_if_not_installed("readxl")
   skip_if_not_installed("janitor")
@@ -166,6 +199,7 @@ test_that("ToxVal persists blank and dash cells as NULL without changing literal
   builder$.build_toxval_db(db)
   con <- DBI::dbConnect(duckdb::duckdb(), db, read_only = TRUE)
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  expect_identical(.db_storage_version(con), "v1.0.0")
   rows <- DBI::dbGetQuery(con, "SELECT * FROM toxval ORDER BY dtxsid")
   expect_identical(rows$casrn, c(NA, "2-00-2"))
   expect_identical(rows$name, c(NA, "Na"))

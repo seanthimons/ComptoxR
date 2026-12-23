@@ -75,7 +75,12 @@
 
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
-    for (fn in c(".db_is_missing_string", ".db_local_recorded_version", ".db_write_version_sidecar")) {
+    for (fn in c(
+      ".db_persist_memory",
+      ".db_is_missing_string",
+      ".db_local_recorded_version",
+      ".db_write_version_sidecar"
+    )) {
       assign(fn, get(fn, envir = ns), envir = env)
     }
     return(invisible(TRUE))
@@ -1100,20 +1105,6 @@
 
   cli::cli_alert_info("Persisting database to disk...")
 
-  # Windows path fix for DuckDB ATTACH
-  safe_output_path <- gsub("\\\\", "/", output_path)
-
-  persist_sql <- glue::glue(
-    "ATTACH '{safe_output_path}' AS ecotox;
-   COPY FROM DATABASE memory TO ecotox;
-   DETACH ecotox;"
-  )
-  DBI::dbExecute(eco_con, persist_sql)
-
-  # Write metadata into the persisted file
-  persist_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = output_path, read_only = FALSE)
-  on.exit(DBI::dbDisconnect(persist_con, shutdown = TRUE), add = TRUE)
-
   metadata <- data.frame(
     key = c("build_date", "ecotox_release", "ecotox_release_date", "builder", "builder_version"),
     value = c(
@@ -1125,7 +1116,8 @@
     ),
     stringsAsFactors = FALSE
   )
-  DBI::dbWriteTable(persist_con, "_metadata", metadata, overwrite = TRUE)
+  DBI::dbWriteTable(eco_con, "_metadata", metadata, overwrite = TRUE)
+  .db_persist_memory(eco_con, output_path)
   .db_write_version_sidecar(output_path, latest_zip)
 
   cli::cli_alert_success(

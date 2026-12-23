@@ -293,6 +293,7 @@ check_ecotox_source_build <- function(path) {
     built_con <- DBI::dbConnect(duckdb::duckdb(), dbdir = built, read_only = TRUE)
     tryCatch(
       {
+        expect_identical(.db_storage_version(built_con), "v1.0.0")
         expect_false(any(c("lifestage_dictionary", "lifestage_review") %in% DBI::dbListTables(built_con)))
         tests <- DBI::dbReadTable(built_con, "tests")
         expect_identical(tests$exposure_type, "NR")

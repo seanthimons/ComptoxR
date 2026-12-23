@@ -19,6 +19,7 @@
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
     for (fn in c(
+      ".DB_STORAGE_VERSION",
       ".dsstox_latest_upstream_entry",
       ".dsstox_upstream_version_from_entry",
       ".db_is_missing_string",
@@ -141,7 +142,8 @@
   dsstox_db <- DBI::dbConnect(
     duckdb::duckdb(),
     dbdir = output_path,
-    read_only = FALSE
+    read_only = FALSE,
+    config = list(storage_compatibility_version = .DB_STORAGE_VERSION)
   )
   on.exit(DBI::dbDisconnect(dsstox_db, shutdown = TRUE), add = TRUE)
 

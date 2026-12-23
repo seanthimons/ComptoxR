@@ -26,7 +26,7 @@
 
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
-    for (fn in c(".db_is_missing_string", ".db_local_recorded_version")) {
+    for (fn in c(".DB_STORAGE_VERSION", ".db_storage_version", ".db_is_missing_string", ".db_local_recorded_version")) {
       assign(fn, get(fn, envir = ns), envir = globalenv())
     }
     return(invisible(TRUE))
@@ -97,6 +97,14 @@
 
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+
+  storage <- .db_storage_version(con)
+  expected <- .DB_STORAGE_VERSION
+  if (!identical(storage, expected)) {
+    cli::cli_abort(
+      "Unexpected DuckDB storage version {.val {storage}} in {.path {db_path}}. Expected {.val {expected}}."
+    )
+  }
 
   if (!DBI::dbExistsTable(con, core_table)) {
     cli::cli_abort("Core table {.table {core_table}} not found in {.path {db_path}}.")

@@ -33,6 +33,7 @@ if (!exists("%||%", mode = "function", inherits = TRUE)) {
   if ("ComptoxR" %in% loadedNamespaces()) {
     ns <- asNamespace("ComptoxR")
     for (fn in c(
+      ".db_persist_memory",
       ".toxval_latest_version",
       ".db_is_missing_string",
       ".db_local_recorded_version",
@@ -318,17 +319,7 @@ if (!exists("%||%", mode = "function", inherits = TRUE)) {
     file.remove(output_path)
   }
 
-  # Windows path fix for DuckDB ATTACH
-  safe_path <- gsub("\\\\", "/", output_path)
-  DBI::dbExecute(
-    con,
-    sprintf(
-      "ATTACH '%s' AS persist",
-      safe_path
-    )
-  )
-  DBI::dbExecute(con, "COPY FROM DATABASE memory TO persist")
-  DBI::dbExecute(con, "DETACH persist")
+  .db_persist_memory(con, output_path)
   .db_write_version_sidecar(output_path, version_raw)
 
   cli::cli_alert_success(
