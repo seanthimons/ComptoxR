@@ -1,5 +1,6 @@
 # Rscript dev/test_dsstox_overnight.R from the checkout root. No API or credentials needed.
 source("dev/build_dsstox_overnight.R")
+source("dev/check_dsstox_overnight.R")
 
 local({
   root <- tempfile("dsstox test ")
@@ -16,13 +17,16 @@ local({
     make_zip(
       "older",
       c(
-        "DTXSID,CASRN,DTXCID,IDENTIFIER",
-        "DTXSID1,1-00-1,DTXCID1,1-00-1 | Na | NA | Salt | salt",
-        "DTXSID2,2-00-2,,Stale",
-        "DTXSID3,3-00-3,DTXCID3,Stale",
-        "DTXSID4,4-00-4,DTXCID4,Stale",
-        "DTXSID5,5-00-5,,5-00-5",
-        "DTXSID6,6-00-6,,Retired"
+        paste0(
+          "DTXSID,PREFERRED_NAME,CASRN,DTXCID,INCHIKEY,IUPAC_NAME,SMILES,MOLECULAR_FORMULA,",
+          "AVERAGE_MASS,MONOISOTOPIC_MASS,QSAR_READY_SMILES,MS_READY_SMILES,IDENTIFIER"
+        ),
+        "DTXSID1,One,1-00-1,DTXCID1,,,,,,,,,1-00-1 | Na | NA | Salt | salt",
+        "DTXSID2,Two,2-00-2,,,,,,,,,,Stale",
+        "DTXSID3,Three,3-00-3,DTXCID3,,,,,,,,,Stale",
+        "DTXSID4,Four,4-00-4,DTXCID4,,,,,,,,,Stale",
+        "DTXSID5,Five,5-00-5,,,,,,,,,,5-00-5",
+        "DTXSID6,Six,6-00-6,,,,,,,,,,Retired"
       )
     ),
     make_zip(
@@ -93,6 +97,18 @@ local({
   # No key, no ZIPs, no network. The original pending queue must remain resumable.
   snapshot <- withr::with_envvar(c(ctx_api_key = NA, COMPTOXR_NATIVE_DRY_RUN = "true"), offline())
   stopifnot(startsWith(basename(snapshot), "incomplete-"))
+  audit <- function(path, zip = paths[1]) ds_check_overnight(path, zip, expected = 6L)
+  fails(function() audit(snapshot, paths[2]), "original older ZIP")
+  before <- tools::md5sum(c(snapshot, file.path(work, "progress.duckdb")))
+  summary <- readLines(audit(snapshot))
+  stopifnot(
+    identical(before, tools::md5sum(names(before))),
+    "New substances | 1 | 0 | 1" %in% summary,
+    "Shared, gained DTXCID | 1 | 1 | 0" %in% summary,
+    "Shared, lost DTXCID | 1 | 1 | 0" %in% summary,
+    "Total | 5 | 2 | 3" %in% summary,
+    !any(grepl("DTXSID[0-9]|Name;|Stale", summary))
+  )
   saved <- DBI::dbConnect(duckdb::duckdb(), snapshot, read_only = TRUE)
   tryCatch(
     {
@@ -124,6 +140,8 @@ local({
     ok(ids)
   })
   stopifnot(identical(final, offline()), identical(final, run(function(ids) stop("unnecessary call"), paths)))
+  fails(function() audit(snapshot), "checkpoint has advanced")
+  stopifnot("Total | 5 | 5 | 0" %in% readLines(audit(final)))
   db <- DBI::dbConnect(duckdb::duckdb(), final, read_only = TRUE)
   on.exit(DBI::dbDisconnect(db, shutdown = TRUE), add = TRUE, after = FALSE)
   d <- DBI::dbReadTable(db, "dsstox")
