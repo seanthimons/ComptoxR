@@ -1,7 +1,9 @@
 # Local Windows build for the two audited CCD CSV archives. No installation or publication.
-# RStudio: Source this file. Choose OLD then NEW once. Source again to resume.
+# RStudio: Source this file. Choose OLD then NEW once. On subsequent runs
+# choose whether to build immediately from the checkpoint or resume requests.
 # CLI: Rscript build_dsstox_overnight.R old.zip new.zip [local-work-folder]
 #      Rscript build_dsstox_overnight.R --resume [local-work-folder]
+#      Rscript build_dsstox_overnight.R --finish-only [local-work-folder]
 # Requires ComptoxR 4.0.9+ and its dependencies, including DuckDB >= 1.5.
 # Configure ctx_api_key in the R environment or use the RStudio password prompt.
 # Keep the computer awake, plugged in and connected to the network. Use
@@ -372,7 +374,17 @@ ds_finish <- function(con, dir, pending) {
   invisible(target)
 }
 
-ds_run <- function(dir, paths = NULL, expected = c(1246399L, 1386492L, 1246383L), fetch = ds_fetch, pause = Sys.sleep) {
+ds_run <- function(
+  dir,
+  paths = NULL,
+  expected = c(1246399L, 1386492L, 1246383L),
+  fetch = ds_fetch,
+  pause = Sys.sleep,
+  finish_only = FALSE
+) {
+  if (finish_only && !file.exists(file.path(dir, "progress.duckdb"))) {
+    stop("No progress.duckdb in this folder. Select the original build folder.")
+  }
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
   dir <- normalizePath(dir, mustWork = TRUE)
   message("Local build folder: ", dir)
@@ -387,12 +399,15 @@ ds_run <- function(dir, paths = NULL, expected = c(1246399L, 1386492L, 1246383L)
   DBI::dbExecute(con, "SET preserve_insertion_order=false")
   ds_log(
     dir,
-    "Overnight build v1. R",
+    "Overnight build v2. R",
     as.character(getRversion()),
     "DuckDB",
     as.character(utils::packageVersion("duckdb"))
   )
   initialized <- DBI::dbExistsTable(con, "source_info")
+  if (finish_only && !initialized) {
+    stop("The snapshot import did not finish. Import both ZIPs first.")
+  }
   if (!initialized && is.null(paths) && interactive()) {
     choose <- function(label) {
       message("Select ", label, " CCD ZIP.")
@@ -439,7 +454,12 @@ ds_run <- function(dir, paths = NULL, expected = c(1246399L, 1386492L, 1246383L)
   goal <- ds_scalar(con, "SELECT count(*) FROM queue")
   completed <- ds_scalar(con, "SELECT count(*) FROM completed")
   ds_log(dir, "API queue", goal, "saved", completed, "pending", goal - completed)
-  pending <- ds_collect(con, dir, fetch, pause)
+  pending <- if (finish_only) {
+    ds_log(dir, "Building from the saved checkpoint. No API calls.")
+    length(ds_pending(con))
+  } else {
+    ds_collect(con, dir, fetch, pause)
+  }
   stopifnot(ds_scalar(con, "SELECT count(*) FROM completed") + pending == goal)
   ds_log(
     dir,
@@ -452,32 +472,44 @@ ds_run <- function(dir, paths = NULL, expected = c(1246399L, 1386492L, 1246383L)
   )
   DBI::dbExecute(con, "CHECKPOINT")
   out <- ds_finish(con, dir, pending)
-  if (pending) {
+  if (pending && !finish_only) {
     stop("Some IDs remain unresolved. Rerun to retry only pending IDs.")
   }
   invisible(out)
 }
 
-ds_main <- function() {
-  args <- if (interactive()) character() else commandArgs(trailingOnly = TRUE)
+ds_main <- function(args = if (interactive()) character() else commandArgs(trailingOnly = TRUE)) {
   dir <- Sys.getenv("DSSTOX_WORK_DIR", file.path(tools::R_user_dir("ComptoxR", "data"), "overnight"))
   paths <- NULL
-  if (length(args) && args[1] == "--resume") {
+  if (interactive() && !length(args) && file.exists(file.path(dir, "progress.duckdb"))) {
+    choice <- utils::menu(
+      c("Build now from saved results (offline)", "Resume CTX requests"),
+      title = paste("Existing checkpoint in", dir)
+    )
+    if (!choice) {
+      return(invisible(NULL))
+    }
+    args <- c("--finish-only", "--resume")[choice]
+  }
+  if (length(args) && args[1] %in% c("--resume", "--finish-only")) {
     if (length(args) > 2L) {
-      stop("Usage: --resume [work-folder]")
+      stop("Usage: --resume or --finish-only followed by an optional work folder")
     }
     if (length(args) == 2L) dir <- args[2]
   } else if (length(args) %in% 2:3) {
     paths <- args[1:2]
     if (length(args) == 3L) dir <- args[3]
   } else if (length(args)) {
-    stop("Usage: old.zip new.zip [work-folder] or --resume [work-folder]")
+    stop("Supply old.zip new.zip, --resume or --finish-only followed by an optional work folder.")
   }
   for (pkg in c("ComptoxR", "DBI", "duckdb", "digest", "httr2")) {
     if (!requireNamespace(pkg, quietly = TRUE)) stop("Install required package: ", pkg)
   }
   if (utils::packageVersion("ComptoxR") < "4.0.9" || utils::packageVersion("duckdb") < "1.5.0") {
     stop("Use ComptoxR >= 4.0.9 and DuckDB >= 1.5.0.")
+  }
+  if (length(args) && args[1] == "--finish-only") {
+    return(ds_run(dir, finish_only = TRUE))
   }
   if (!nzchar(Sys.getenv("ctx_api_key"))) {
     if (interactive() && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {

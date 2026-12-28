@@ -85,8 +85,29 @@ local({
     )
     stopifnot(grepl(pattern, msg, fixed = TRUE))
   }
+  offline <- function() ds_main(c("--finish-only", work))
+  fails(offline, "No progress.duckdb")
+  stopifnot(!dir.exists(work))
   fails(function() run(first, paths), "simulated interruption")
   stopifnot(any(sleeps >= 120), !file.exists(file.path(work, "dsstox.duckdb")))
+  # No key, no ZIPs, no network. The original pending queue must remain resumable.
+  snapshot <- withr::with_envvar(c(ctx_api_key = NA, COMPTOXR_NATIVE_DRY_RUN = "true"), offline())
+  stopifnot(startsWith(basename(snapshot), "incomplete-"))
+  saved <- DBI::dbConnect(duckdb::duckdb(), snapshot, read_only = TRUE)
+  tryCatch(
+    {
+      meta <- DBI::dbReadTable(saved, "_metadata")
+      stopifnot(
+        meta$value[meta$key == "status"] == "incomplete",
+        meta$value[meta$key == "ctx_completed"] == "2",
+        meta$value[meta$key == "ctx_pending"] == "3",
+        ds_scalar(saved, "SELECT count(*) FROM dsstox_properties") == 6L,
+        ds_scalar(saved, "SELECT count(*) FROM dsstox WHERE values = 'Name; unbroken'") == 2L,
+        ds_scalar(saved, "SELECT count(*) FROM dsstox WHERE values = 'Salt'") == 1L
+      )
+    },
+    finally = DBI::dbDisconnect(saved, shutdown = TRUE)
+  )
   fails(function() run(ok, rev(paths)), "Different sources")
   fails(function() run(function(ids) list(status = 403L)), "rejected access")
   resumed <- function(ids) {
@@ -97,12 +118,12 @@ local({
     ok(setdiff(ids, "DTXSID7"))
   }
   fails(function() run(resumed), "remain unresolved")
-  stopifnot(length(list.files(work, "^incomplete-.*duckdb$")) == 1L, !file.exists(file.path(work, "dsstox.duckdb")))
+  stopifnot(length(list.files(work, "^incomplete-.*duckdb$")) == 2L, !file.exists(file.path(work, "dsstox.duckdb")))
   final <- run(function(ids) {
     stopifnot(identical(ids, "DTXSID7"))
     ok(ids)
   })
-  stopifnot(identical(final, run(function(ids) stop("unnecessary call"), paths)))
+  stopifnot(identical(final, offline()), identical(final, run(function(ids) stop("unnecessary call"), paths)))
   db <- DBI::dbConnect(duckdb::duckdb(), final, read_only = TRUE)
   on.exit(DBI::dbDisconnect(db, shutdown = TRUE), add = TRUE, after = FALSE)
   d <- DBI::dbReadTable(db, "dsstox")
