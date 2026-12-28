@@ -89,16 +89,81 @@ local({
     }
     rn <- clean(field(c("CASRN", "CAS", "CASNUMBER", "CASREGISTRYNUMBER")))
     synonyms <- field(alias_keys)
+    iupac <- field("IUPACNAME")
     data.frame(
       id = trimws(field("DTXSID")),
       cas = rn,
       cid = clean(field("DTXCID")),
       aliases = has_alias(synonyms, rn),
+      iupac_na = iupac == "NA",
+      iupac_blank = iupac == "",
       stringsAsFactors = FALSE
     )
   }
 
   alias_keys <- c("IDENTIFIER", "IDENTIFIERS", "SYNONYM", "SYNONYMS", "SYNONYMLIST")
+
+  report_tokens <- function(tables, label) {
+    schemas <- vapply(tables, function(x) x$schema, character(1))
+    for (schema in unique(schemas)) {
+      group <- tables[schemas == schema]
+      stats <- Reduce("+", lapply(group, function(x) x$stats))
+      log_line(label, "whole-field token counts before normalization", schema)
+      fields <- strsplit(schema, ", ", fixed = TRUE)[[1]]
+      for (i in seq_along(fields)) {
+        log_line(fields[i], paste(rownames(stats), stats[, i], sep = "="))
+      }
+    }
+  }
+
+  # Archive names vary between releases. Equal row counts only identify a
+  # candidate aggregate. Check both sides independently before dropping it.
+  select_records <- function(tables) {
+    records <- lapply(tables, function(x) x$records)
+    sizes <- vapply(records, nrow, integer(1))
+    largest <- which.max(sizes)
+    if (length(tables) >= 3L && sizes[largest] == sum(sizes[-largest])) {
+      full <- records[[largest]]
+      parts <- do.call(rbind, records[-largest])
+      m <- match(parts$id, full$id)
+      if (!anyNA(m) && !anyDuplicated(full$id) && !anyDuplicated(parts$id)) {
+        log_line(
+          "Table",
+          tables[[largest]]$index,
+          "and",
+          length(tables) - 1L,
+          "splits cover the same unique DTXSIDs",
+          nrow(parts)
+        )
+        report_tokens(tables[largest], "Aggregate")
+        report_tokens(tables[-largest], "Splits")
+        log_line("IUPAC_NAME NA text in both copies", sum(parts$iupac_na & full$iupac_na[m], na.rm = TRUE))
+        log_line(
+          "IUPAC_NAME blank in aggregate and NA text in splits",
+          sum(full$iupac_blank[m] & parts$iupac_na, na.rm = TRUE)
+        )
+        log_line(
+          "IUPAC_NAME NA text in aggregate and blank in splits",
+          sum(full$iupac_na[m] & parts$iupac_blank, na.rm = TRUE)
+        )
+        for (key in c("cas", "cid", "aliases")) {
+          a <- full[[key]][m]
+          b <- parts[[key]]
+          mismatches <- sum(xor(is.na(a), is.na(b)) | (!is.na(a) & !is.na(b) & a != b))
+          if (mismatches) {
+            log_line("Aggregate and splits disagree on", key, "for IDs", mismatches)
+            stop("Conflicting copies. Check the audit log.")
+          }
+        }
+        log_line("CASRN, DTXCID and alias availability agree. Using splits once.")
+        return(parts)
+      }
+      log_line("Sizes suggest an aggregate but unique ID sets do not match. Checking all rows.")
+    }
+    report_tokens(tables, "All tables")
+    do.call(rbind, records)
+  }
+
   snapshot <- function(path, label) {
     log_line(label, "snapshot, bytes", file.size(path))
     zipped <- tolower(tools::file_ext(path)) == "zip"
@@ -127,18 +192,9 @@ local({
       log_line("Duplicate archive member names.")
       stop("Cannot safely distinguish ZIP entries.")
     }
-    split <- grepl("^DSSToxCCDdump[0-9]+[.]csv$", basename(files), ignore.case = TRUE)
-    if (any(split)) {
-      aggregate <- tolower(basename(files)) == "dsstoxccddump.csv"
-      if (any(aggregate)) {
-        log_line("Using CCD splits and skipping the aggregate CSV.")
-      }
-      files <- files[!aggregate]
-    }
-
-    # Stream the archive in bounded chunks. Retain only the join keys and alias flag.
-    profiles <- list()
-    parts <- lapply(seq_along(files), function(k) {
+    # Keep counts separate until we know which tables describe the same IDs.
+    schemas <- character()
+    tables <- lapply(seq_along(files), function(k) {
       member <- files[k]
       log_line("Opening table", k, "of", length(files))
       con <- if (zipped) unz(path, member, open = "r") else file(path, open = "r")
@@ -179,13 +235,15 @@ local({
       safe <- grepl("^[A-Za-z][A-Za-z0-9_ ./()-]{0,79}$", headers)
       headers[!safe] <- paste0("unknown_", which(!safe))
       schema <- paste(headers, collapse = ", ")
-      if (is.null(profiles[[schema]])) {
+      if (!schema %in% schemas) {
+        schemas <<- c(schemas, schema)
         log_line("Headers", schema)
         if (!any(keys %in% alias_keys)) {
           log_line("No recognized synonym column. Treating aliases as absent for this schema.")
         }
       }
       chunks <- list()
+      totals <- NULL
       repeat {
         if (!nrow(d)) {
           break
@@ -198,10 +256,7 @@ local({
           },
           numeric(4)
         )
-        if (!is.null(profiles[[schema]])) {
-          stats <- stats + profiles[[schema]]
-        }
-        profiles[[schema]] <<- stats
+        totals <- if (is.null(totals)) stats else totals + stats
         rows <- rows + nrow(d)
         if (rows %% 100000L == 0L && nrow(d) == 25000L) {
           log_line("Rows parsed in table", k, rows)
@@ -212,26 +267,22 @@ local({
         d <- read_chunk(header = FALSE, col.names = headers)
       }
       log_line("Completed table", k, "rows", rows)
-      result <- do.call(rbind, chunks)
       finished <- TRUE
-      result
+      if (!rows) {
+        return(NULL)
+      }
+      list(index = k, schema = schema, stats = totals, records = do.call(rbind, chunks))
     })
-    if (!length(profiles)) {
+    tables <- Filter(Negate(is.null), tables)
+    if (!length(tables)) {
       log_line("No nonempty table with a recognized DTXSID column.")
       stop("No DSSTox records recognized.")
     }
-    for (schema in names(profiles)) {
-      log_line("Whole-field token counts by column (before normalization)", schema)
-      stats <- profiles[[schema]]
-      fields <- strsplit(schema, ", ", fixed = TRUE)[[1]]
-      for (i in seq_along(fields)) {
-        log_line(fields[i], paste(rownames(stats), stats[, i], sep = "="))
-      }
-    }
-    x <- do.call(rbind, parts)
+    log_line("Tables with records", length(tables), "of", length(files))
+    x <- select_records(tables)
+    x$iupac_na <- x$iupac_blank <- NULL
     valid <- grepl("^DTXSID[0-9]+$", x$id)
     duplicates <- duplicated(x$id) | duplicated(x$id, fromLast = TRUE)
-    log_line("Tables with records", sum(!vapply(parts, is.null, logical(1))), "of", length(files))
     log_line("Rows", nrow(x), "invalid DTXSID rows", sum(!valid))
     log_line("Distinct valid IDs", length(unique(x$id[valid])))
     log_line("Repeated valid IDs", length(unique(x$id[valid & duplicates])))
@@ -272,7 +323,7 @@ local({
     log_line("Batches at 100 IDs each", ceiling(sum(needs) / 100))
   }
 
-  log_line("DSSTox audit v1", R.version.string, R.version$platform)
+  log_line("DSSTox audit v2", R.version.string, R.version$platform)
   tryCatch(
     withCallingHandlers(
       {
