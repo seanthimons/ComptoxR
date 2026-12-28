@@ -75,6 +75,18 @@ local({
     x[x %in% c("", "-", "NA", "NULL")] <- NA_character_
     x
   }
+  # Diagnose split-file NA tokens without keeping or logging chemical names.
+  iupac_kind <- function(x) {
+    trimmed <- trimws(x)
+    kind <- rep("other text", length(x))
+    kind[which(trimmed == "Na")] <- "mixed-case Na"
+    kind[which(trimmed == "NA")] <- "padded NA"
+    kind[which(trimmed == "")] <- "whitespace"
+    kind[which(x == "")] <- "blank"
+    kind[which(x == "NA")] <- "NA text"
+    kind[is.na(x)] <- "column unavailable"
+    kind
+  }
   extract_keys <- function(d, keys) {
     field <- function(options) {
       i <- which(keys %in% options)
@@ -89,14 +101,12 @@ local({
     }
     rn <- clean(field(c("CASRN", "CAS", "CASNUMBER", "CASREGISTRYNUMBER")))
     synonyms <- field(alias_keys)
-    iupac <- field("IUPACNAME")
     data.frame(
       id = trimws(field("DTXSID")),
       cas = rn,
       cid = clean(field("DTXCID")),
       aliases = has_alias(synonyms, rn),
-      iupac_na = iupac == "NA",
-      iupac_blank = iupac == "",
+      iupac_kind = iupac_kind(field("IUPACNAME")),
       stringsAsFactors = FALSE
     )
   }
@@ -137,14 +147,15 @@ local({
         )
         report_tokens(tables[largest], "Aggregate")
         report_tokens(tables[-largest], "Splits")
-        log_line("IUPAC_NAME NA text in both copies", sum(parts$iupac_na & full$iupac_na[m], na.rm = TRUE))
-        log_line(
-          "IUPAC_NAME blank in aggregate and NA text in splits",
-          sum(full$iupac_blank[m] & parts$iupac_na, na.rm = TRUE)
-        )
+        aggregate_kind <- full$iupac_kind[m]
+        split_kind <- parts$iupac_kind
+        counts <- table(aggregate_kind[split_kind == "NA text"])
+        for (kind in names(counts)) {
+          log_line("IUPAC_NAME NA text in splits, aggregate category", kind, counts[[kind]])
+        }
         log_line(
           "IUPAC_NAME NA text in aggregate and blank in splits",
-          sum(full$iupac_na[m] & parts$iupac_blank, na.rm = TRUE)
+          sum(aggregate_kind == "NA text" & split_kind == "blank")
         )
         for (key in c("cas", "cid", "aliases")) {
           a <- full[[key]][m]
@@ -280,7 +291,7 @@ local({
     }
     log_line("Tables with records", length(tables), "of", length(files))
     x <- select_records(tables)
-    x$iupac_na <- x$iupac_blank <- NULL
+    x$iupac_kind <- NULL
     valid <- grepl("^DTXSID[0-9]+$", x$id)
     duplicates <- duplicated(x$id) | duplicated(x$id, fromLast = TRUE)
     log_line("Rows", nrow(x), "invalid DTXSID rows", sum(!valid))
@@ -300,20 +311,28 @@ local({
     }
     m <- match(new$id, old$id)
     shared <- !is.na(m)
-    changed <- function(field) {
+    changes <- function(field, label) {
       a <- old[[field]][m]
       b <- new[[field]]
-      !is.na(a) & !is.na(b) & a != b
+      replaced <- !is.na(a) & !is.na(b) & a != b
+      gained <- shared & is.na(a) & !is.na(b)
+      lost <- shared & !is.na(a) & is.na(b)
+      log_line("Changed", label, "(both populated)", sum(replaced))
+      log_line("Shared IDs gaining", label, sum(gained))
+      log_line("Shared IDs losing", label, sum(lost))
+      list(replaced = replaced, transition = gained | lost)
     }
-    cas <- changed("cas")
-    cid <- changed("cid")
-    reusable <- shared & old$aliases[m] & !cas & !cid
-    needs <- !new$aliases & !reusable
     log_line("Shared IDs", sum(shared))
     log_line("New IDs", sum(!shared))
     log_line("Retired IDs", nrow(old) - sum(shared))
-    log_line("Changed CASRN (both populated)", sum(cas))
-    log_line("Changed DTXCID (both populated)", sum(cid))
+    cas <- changes("cas", "CASRN")
+    cid <- changes("cid", "DTXCID")
+    # Preserve the v2 estimate, then isolate the additional IDs affected by
+    # a missing-to-populated or populated-to-missing change in either key.
+    reusable <- shared & old$aliases[m] & !cas$replaced & !cid$replaced
+    needs <- !new$aliases & !reusable
+    review <- !new$aliases & reusable & (cas$transition | cid$transition)
+    log_line("Both populated keys changed on the same ID", sum(cas$replaced & cid$replaced))
     log_line("Already have aliases in newer snapshot", sum(new$aliases))
     log_line("Candidates to inherit older aliases", sum(!new$aliases & reusable))
     log_line("New IDs needing aliases", sum(needs & !shared))
@@ -321,9 +340,12 @@ local({
     log_line("Withheld for changed CASRN or DTXCID", sum(needs & shared & old$aliases[m]))
     log_line("Total candidate synonym lookups", sum(needs))
     log_line("Batches at 100 IDs each", ceiling(sum(needs) / 100))
+    log_line("Additional inheritance candidates gaining or losing a key", sum(review))
+    log_line("Lookup total if those IDs are refreshed too", sum(needs | review))
+    log_line("Batches including those IDs at 100 each", ceiling(sum(needs | review) / 100))
   }
 
-  log_line("DSSTox audit v2", R.version.string, R.version$platform)
+  log_line("DSSTox audit v3", R.version.string, R.version$platform)
   tryCatch(
     withCallingHandlers(
       {
