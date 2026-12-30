@@ -57,3 +57,23 @@ skip_if_no_key()                       # real ctx_api_key required
 
 The rule of thumb: a test that cannot run offline must call a `skip_*()` guard as
 its first line, so the CRAN-safe lane stays green with zero external dependencies.
+
+## Wrapper regression fixtures
+
+The wrapper tests use fixed inputs and expected results. The RDS files in
+`fixtures/` store data, including R types and attributes that JSON would drop.
+For example, inspect a calculation case from the package root with
+
+```r
+cases <- readRDS("tests/testthat/fixtures/calculation-responses.rds")
+str(cases[[1]])
+```
+
+The response cases pair arguments and a simulated response with the expected
+value, warnings, errors and request details. The calculation HTTP fixture
+stores what the local server receives. The signature fixture stores argument
+names and defaults for the public wrappers.
+
+When a contract changes, review the affected cases against the intended
+behavior and update their expected fields. Keep retired wrapper code out of
+the fixtures.

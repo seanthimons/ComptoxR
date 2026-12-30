@@ -14,8 +14,7 @@ test_that("NULL descriptor cells retain every chemical and raw payload", {
       headers = headers)
     local_mocked_bindings(.ct_request = function(...) payload, .package = "ComptoxR")
     inputs <- c("CCO", "CCC", "CCCC")[seq_len(count)]
-    fn <- eval_baseline_facade(readRDS(test_path("fixtures/native-four-calculations-contracts.rds"))$chemi_mordred_bulk[[3L]])
-    result <- fn(inputs)
+    result <- chemi_mordred_bulk(inputs)
     expect_identical(nrow(result), count)
     expect_identical(result$query, inputs)
     expect_identical(result$status, rep("ok", count))
@@ -23,7 +22,7 @@ test_that("NULL descriptor cells retain every chemical and raw payload", {
       expected <- vapply(values, function(row) if (is.null(row[[j]])) NA_real_ else row[[j]], 0)
       expect_equal(as.numeric(result[[headers[[j]]]]), expected)
     }
-    raw <- fn(inputs, output = "raw")
+    raw <- chemi_mordred_bulk(inputs, output = "raw")
     expect_identical(raw[names(payload)], payload)
     expect_identical(attr(raw, "source_endpoint"), "mordred")
     expect_identical(length(attr(raw, "input_map")), count)

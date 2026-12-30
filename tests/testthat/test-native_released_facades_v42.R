@@ -1,8 +1,7 @@
-# Frozen legacy comparisons use the real httr2 executor and a real localhost.
-test_that('released legacy facades preserve their values, inputs, wire and failures', {
+test_that('resolver and ToxPrint requests handle mixed inputs and HTTP failures', {
   skip_if_not_installed('httpuv')
   skip_if_not_installed('callr')
-  directory <- tempfile('facades-v42-'); dir.create(directory)
+  directory <- tempfile('resolver-toxprints-'); dir.create(directory)
   on.exit(unlink(directory, recursive = TRUE), add = TRUE)
   reply <- list(status = 200L, body = '{"data":[{"value":1,"empty":null}]}')
   saveRDS(reply, file.path(directory, 'reply.rds'))
@@ -30,7 +29,8 @@ test_that('released legacy facades preserve their values, inputs, wire and failu
     comptoxr_native.request = list(max_retries = 2L, retry_writes = TRUE, retry_policy = 'is_transient_error', timeout = 2)))
   withr::local_envvar(c(ctx_api_key = 'localhost-only', batch_limit = '1'))
   ns <- asNamespace('ComptoxR')
-  frozen <- readRDS(test_path('fixtures/released-facades-v42-legacy.rds'))
+  responses <- readRDS(test_path('fixtures/resolver-toxprints-responses.rds'))
+  expect_length(responses, 87L)
   cases <- list(
     chemi_resolver_resolve = list('one', list(list(query = 'x'))),
     chemi_toxprints_chemicals_categories = list('one'),
@@ -49,31 +49,21 @@ test_that('released legacy facades preserve their values, inputs, wire and failu
     while (file.exists(file.path(directory, paste0(count + 1L, '.rds')))) {
       count <<- count + 1L
       wire <- readRDS(file.path(directory, paste0(count, '.rds')))
-      # The one reviewed route correction is asserted separately below.
-      wire$path <- sub('/stdizer/groups/([^/]+)/recursive$', '/stdizer/groups/recursive/\\1', wire$path)
       wires[[length(wires) + 1L]] <- wire
     }
     list(value = if (!inherits(value, 'error')) value,
       error = if (inherits(value, 'error')) signature(value), warnings = warnings, wire = wires)
   }
   for (name in names(cases)) {
-    fn <- get(name, ns); old <- eval(frozen[[name]], ns); args <- cases[[name]]
-    expect_identical(formals(fn), formals(old), info = name)
+    fn <- get(name, ns)
+    args <- cases[[name]]
     expect_true(name %in% getNamespaceExports('ComptoxR'))
-    for (input in list('one', c('one', 'two'), c('one', 'one', NA, ''), 1L, c(1L, 2L), list('one', 'two'), NULL, character())) {
-      supplied <- args; supplied[1L] <- list(input)
-      for (status in c(200L, 404L, 500L)) {
-        reply$status <- status; saveRDS(reply, file.path(directory, 'reply.rds'))
-        a <- capture(old, supplied); b <- capture(fn, supplied)
-        expect_identical(b, a, info = paste(name, status, deparse(input)))
-        if (!is.null(b$error) && status >= 400L && length(b$wire) == 1L)
-          expect_true(paste0('httr2_http_', status) %in% b$error$class, info = name)
-      }
-    }
-    reply$status <- 200L
-    for (body in c('null', '[]', '{}', '[{"value":1,"empty":null}]', '{')) {
-      reply$body <- body; saveRDS(reply, file.path(directory, 'reply.rds'))
-      expect_identical(capture(fn, args), capture(old, args), info = paste(name, body))
+    for (case in Filter(function(x) x$name == name, responses)) {
+      reply$status <- case$status
+      reply$body <- case$body
+      saveRDS(reply, file.path(directory, 'reply.rds'))
+      expect_identical(capture(fn, case$args), case$expected,
+        info = paste(name, case$status, case$body, deparse(case$args)))
     }
     reply$body <- '{"data":[{"value":1,"empty":null}]}'
     reply$status <- 401L; saveRDS(reply, file.path(directory, 'reply.rds'))
@@ -88,10 +78,7 @@ test_that('released legacy facades preserve their values, inputs, wire and failu
     })
     # Real connection-refused transport retains the received httr2 failure class.
     withr::with_options(list(ComptoxR.chemi_burl = 'http://127.0.0.1:1', ComptoxR.ctx_burl = 'http://127.0.0.1:1'), {
-      a <- capture(old, args); b <- capture(fn, args)
-      expect_identical(b$error$class, a$error$class, info = name)
-      expect_identical(b$warnings, a$warnings, info = name)
-      expect_identical(b$value, a$value, info = name)
+      expect_error(do.call(fn, args), class = "httr2_failure", info = name)
     })
   }
 })

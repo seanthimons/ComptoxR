@@ -1,8 +1,7 @@
-test_that('list-name combined hooks preserve all thirty frozen PR163 cases', {
+test_that('list-name hooks preserve results and requests for valid, empty and malformed responses', {
   withr::local_options(list(cli.width = 1000, cli.unicode = FALSE, cli.num_colors = 1, width = 1000))
   withr::local_envvar(ctx_api_key = 'local-key')
   ns <- asNamespace('ComptoxR')
-  legacy <- eval(readRDS(test_path('fixtures/native-ctx-list-name.rds'))$legacy, ns)
   requests <- trace <- list()
   original_hook <- get('run_hook', ns)
   local_mocked_bindings(run_hook = function(name, stage, data) {
@@ -27,30 +26,20 @@ test_that('list-name combined hooks preserve all thirty frozen PR163 cases', {
       })
     list(value = value, requests = requests, trace = trace, warnings = warnings)
   }
-  baseline <- readRDS(test_path('fixtures/native-ctx-list-name.rds'))$baseline
-  expect_identical(baseline$version, '1.7.0')
+  records <- readRDS(test_path('fixtures/native-ctx-list-name.rds'))
   comparisons <- 0L
   for (json in c('{"dtxsids":"SAME"}', '{"other":1}', '{bad')) {
     body <- json
     for (ids in list(c('LIST_A', 'LIST_B'), c('LIST_A', 'LIST_A', '', NA, 'LIST_B'),
       'LIST_A', character(), c('', NA))) {
       for (extract in c(TRUE, FALSE)) {
-        old <- invoke(legacy, ids, extract)
         new <- invoke(ct_chemical_list_search_by_name, ids, extract)
-        if (inherits(old$value, 'error')) {
-          expect_identical(class(new$value), class(old$value))
-          expect_identical(conditionMessage(new$value), conditionMessage(old$value))
-          expect_identical(class(new$value$parent), class(old$value$parent))
-        } else expect_identical(new$value, old$value)
-        expect_identical(new$requests, old$requests)
-        expect_identical(new$trace, old$trace)
-        expect_identical(new$warnings, old$warnings)
         comparisons <- comparisons + 1L
         recorded <- new
         if (inherits(recorded$value, 'error')) recorded$value <- list(
           error_class = class(new$value), message = conditionMessage(new$value),
           parent_class = class(new$value$parent))
-        expect_identical(recorded, baseline$records[[comparisons]])
+        expect_identical(recorded, records[[comparisons]])
       }
     }
   }
@@ -109,8 +98,6 @@ test_that('list-name real localhost requests preserve collection and status beha
   withr::local_options(list(cli.width = 1000, cli.unicode = FALSE, cli.num_colors = 1, width = 1000))
   withr::local_envvar(ctx_api_key = 'local-key')
   local_mocked_bindings(is_transient_error = function(...) FALSE)
-  legacy <- eval(readRDS(test_path('fixtures/native-ctx-list-name.rds'))$legacy,
-    asNamespace('ComptoxR'))
   ids <- c('LIST_A', 'LIST_A', '', NA, 'LIST_B')
   invoke <- function(fn, query) {
     warnings <- character()
@@ -120,23 +107,26 @@ test_that('list-name real localhost requests preserve collection and status beha
       })
     list(value = value, warnings = warnings)
   }
-  expect_identical(invoke(ct_chemical_list_search_by_name, ids), invoke(legacy, ids))
+  result <- invoke(ct_chemical_list_search_by_name, ids)
+  expect_identical(result$value, tibble::tibble(dtxsid = "SAME"))
+  expect_length(result$warnings, 0L)
   paths <- readLines(file.path(directory, 'requests'))
   expect_identical(readRDS(file.path(directory, 'headers.rds')),
     list(accept = 'application/json', key = 'local-key'))
-  expect_length(paths, 4L)
-  expect_identical(paths[1:2], paths[3:4])
+  expect_length(paths, 2L)
+  expect_match(paths[[2L]], 'GET /chemical/list/search/by-name/LIST_B ?projection=chemicallistwithdtxsids', fixed = TRUE)
   expect_match(paths[[1L]], 'GET /chemical/list/search/by-name/LIST_A ?projection=chemicallistwithdtxsids', fixed = TRUE)
   for (status in c(404L, 500L)) {
     saveRDS(status, file.path(directory, 'status.rds'))
-    for (query in list('LIST_A', ids)) {
-      old <- invoke(legacy, query); new <- invoke(ct_chemical_list_search_by_name, query)
-      expect_identical(new$warnings, old$warnings)
-      if (inherits(old$value, 'error')) {
-        expect_identical(class(new$value), class(old$value))
-        expect_identical(conditionMessage(new$value), conditionMessage(old$value))
-      } else expect_identical(new$value, old$value)
-    }
+    single <- invoke(ct_chemical_list_search_by_name, 'LIST_A')
+    expect_s3_class(single$value, paste0("httr2_http_", status))
+    expect_length(single$warnings, 0L)
+    batch <- invoke(ct_chemical_list_search_by_name, ids)
+    expect_identical(batch$value, tibble::tibble())
+    expect_length(batch$warnings, 3L)
+    expect_match(batch$warnings[[1]], paste0("LIST_A.*status ", status))
+    expect_match(batch$warnings[[2]], paste0("LIST_B.*status ", status))
+    expect_match(batch$warnings[[3]], "No dtxsids field")
   }
   saveRDS(401L, file.path(directory, 'status.rds'))
   for (query in list('LIST_A', ids)) {

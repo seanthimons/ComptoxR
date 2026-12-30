@@ -1,9 +1,3 @@
-# Hook-only baseline facades; native wire and hook-state parity are tested separately.
-four_baseline <- readRDS(test_path("fixtures/native-four-calculations-contracts.rds"))
-for (name in c("chemi_webtest_predict", "chemi_webtest_predict_bulk")) {
-  assign(name, eval_baseline_facade(four_baseline[[name]][[3L]]))
-}
-
 webtest_prediction_result <- function(
   chemicals = list(webtest_contract_prediction())
 ) {
@@ -34,20 +28,6 @@ test_that("WebTEST prediction interfaces retain generated public contracts", {
   expect_identical(formals(chemi_webtest_predict_bulk)$format, "JSON")
   expect_identical(formals(chemi_webtest_predict_bulk)$output, quote(c("wide", "raw")))
 
-  for (fn_name in c("chemi_webtest_predict", "chemi_webtest_predict_bulk")) {
-    body_text <- paste(
-      deparse(body(get(fn_name)), width.cutoff = 500L),
-      collapse = "\n"
-    )
-    expect_true(
-      regexpr('"pre_request"', body_text, fixed = TRUE)[[1]] < regexpr(".ct_request", body_text, fixed = TRUE)[[1]],
-      info = fn_name
-    )
-    expect_true(
-      regexpr(".ct_request", body_text, fixed = TRUE)[[1]] < regexpr('"post_response"', body_text, fixed = TRUE)[[1]],
-      info = fn_name
-    )
-  }
 })
 
 test_that("scalar prediction sends exact GET state and returns wide rows", {
@@ -80,14 +60,12 @@ test_that("scalar prediction sends exact GET state and returns wide rows", {
     method = "consensus"
   )
 
-  expect_identical(captured$endpoint, "webtest/predict")
+  expect_identical(captured$path, "webtest/predict")
   expect_identical(captured$method, "GET")
-  expect_identical(captured$batch_limit, 0)
-  expect_identical(captured$server, "https://selected.example/api")
-  expect_false(captured$auth)
-  expect_false(captured$tidy)
+  expect_identical(captured$server$url, "https://selected.example/api")
+  expect_length(captured$auth, 0L)
   expect_identical(
-    captured$options,
+    captured$query,
     list(
       smiles = "resolved-smiles",
       endpoint = "LC50",
@@ -127,10 +105,9 @@ test_that("bulk prediction sends the exact flat JSON body", {
     methods = c("consensus", "hc")
   )
 
-  expect_identical(captured$endpoint, "webtest/predict")
-  expect_identical(captured$server, chemi_server(1, url_only = TRUE))
-  expect_false(captured$auth)
-  expect_false(captured$tidy)
+  expect_identical(captured$path, "webtest/predict")
+  expect_identical(captured$server$url, chemi_server(1, url_only = TRUE))
+  expect_length(captured$auth, 0L)
   expect_identical(as.character(captured$body$structures), c("CCO", "CCC"))
   expect_identical(as.character(captured$body$endpoints), c("LC50", "LD50"))
   expect_identical(as.character(captured$body$methods), c("consensus", "hc"))
@@ -306,7 +283,7 @@ test_that("WebTEST request validation throws identifiable pre-request conditions
   expect_false(called)
 })
 
-test_that("generic request failures propagate without WebTEST conversion", {
+test_that("request failures propagate without WebTEST conversion", {
   local_mocked_bindings(
     .ct_request = function(...) {
       rlang::abort("transport failure", class = "sentinel_http_error")

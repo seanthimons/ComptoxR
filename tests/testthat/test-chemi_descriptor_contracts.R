@@ -1,16 +1,3 @@
-# Hook-only baseline facades; native wire and hook-state parity are tested separately.
-four_baseline <- readRDS(test_path("fixtures/native-four-calculations-contracts.rds"))
-for (name in c("chemi_mordred", "chemi_mordred_bulk")) {
-  assign(name, eval_baseline_facade(four_baseline[[name]][[3L]]))
-}
-
-# Keep the hook-only helper tests on frozen baseline facades. Native integration
-# and complete hook-state parity are covered by test-native_calculation.R.
-baseline_calculation <- readRDS(test_path("fixtures/native-calculation-contracts.rds"))
-for (name in names(baseline_calculation)) {
-  assign(name, eval_baseline_facade(baseline_calculation[[name]][[3L]]))
-}
-
 descriptor_public_signatures <- list(
   chemi_descriptors = c("smiles", "type", "headers", "format", "timeout", "output"),
   chemi_descriptors_bulk = c(
@@ -48,17 +35,17 @@ test_that("descriptor wrappers retain their public signatures", {
   expect_identical(formals(chemi_webtest_bulk)$format, "JSON")
 })
 
-test_that("scalar descriptor wrappers call generic_request with prepared GET state", {
+test_that("scalar descriptor wrappers send prepared GET requests", {
   withr::local_envvar(chemi_burl = "https://configured.example/api")
   calls <- list()
   local_mocked_bindings(
     .ct_request = function(...) {
       call <- list(...)
       calls[[length(calls) + 1L]] <<- call
-      descriptors <- if (identical(call$endpoint, "rdkit")) 1:4 else c(1, 2)
+      descriptors <- if (identical(call$path, "rdkit")) 1:4 else c(1, 2)
       descriptor_contract_response(
         records = list(descriptor_contract_record(descriptors = descriptors)),
-        headers = if (identical(call$endpoint, "rdkit")) character() else c("a", "b")
+        headers = if (identical(call$path, "rdkit")) character() else c("a", "b")
       )
     },
     .package = "ComptoxR"
@@ -71,22 +58,22 @@ test_that("scalar descriptor wrappers call generic_request with prepared GET sta
   webtest <- chemi_webtest("CCO")
 
   expect_identical(
-    vapply(calls, `[[`, character(1), "endpoint"),
+    vapply(calls, `[[`, character(1), "path"),
     c("descriptors", "padel", "rdkit", "mordred", "webtest")
   )
   expect_true(all(vapply(calls, `[[`, character(1), "method") == "GET"))
-  expect_true(all(vapply(calls, `[[`, numeric(1), "batch_limit") == 0))
-  expect_identical(calls[[1]]$options$type, "padel")
-  expect_true(calls[[1]]$options$headers)
-  expect_true(calls[[2]]$options$`2d`)
-  expect_true(calls[[2]]$options$`3d`)
-  expect_true(calls[[2]]$options$fp)
-  expect_identical(calls[[3]]$options$bits, 4L)
-  expect_true(calls[[4]]$options$headers)
+  expect_true(all(vapply(calls, function(call) is.null(call$body), logical(1))))
+  expect_identical(calls[[1]]$query$type, "padel")
+  expect_true(calls[[1]]$query$headers)
+  expect_true(calls[[2]]$query$`2d`)
+  expect_true(calls[[2]]$query$`3d`)
+  expect_true(calls[[2]]$query$fp)
+  expect_identical(calls[[3]]$query$bits, 4L)
+  expect_true(calls[[4]]$query$headers)
   expect_true(all(vapply(list(aggregate, padel, rdkit, mordred, webtest), nrow, integer(1)) == 1L))
 })
 
-test_that("bulk descriptor wrappers call generic_chemi_request with exact bodies", {
+test_that("bulk descriptor wrappers send exact JSON bodies", {
   withr::local_envvar(chemi_burl = "https://configured.example/api")
   calls <- list()
   local_mocked_bindings(
@@ -96,13 +83,13 @@ test_that("bulk descriptor wrappers call generic_chemi_request with exact bodies
       records <- lapply(seq_along(call$body$chemicals), function(index) {
         descriptor_contract_record(
           smiles = as.character(call$body$chemicals[[index]]),
-          descriptors = if (identical(call$endpoint, "rdkit")) 1:8 else c(1, 2),
-          ordinal = if (identical(call$endpoint, "descriptors")) index - 1L else NULL
+          descriptors = if (identical(call$path, "rdkit")) 1:8 else c(1, 2),
+          ordinal = if (identical(call$path, "descriptors")) index - 1L else NULL
         )
       })
       descriptor_contract_response(
         records = records,
-        headers = if (identical(call$endpoint, "rdkit")) character() else c("a", "b")
+        headers = if (identical(call$path, "rdkit")) character() else c("a", "b")
       )
     },
     .package = "ComptoxR"
@@ -124,10 +111,10 @@ test_that("bulk descriptor wrappers call generic_chemi_request with exact bodies
   chemi_webtest_bulk(c("CCO", "CCC"), chemIdType = "SMILES")
 
   expect_identical(
-    vapply(calls, `[[`, character(1), "endpoint"),
+    vapply(calls, `[[`, character(1), "path"),
     c("descriptors", "padel", "rdkit", "mordred", "webtest")
   )
-  expect_true(all(vapply(calls, function(call) is.null(call$query), logical(1))))
+  expect_true(all(vapply(calls, function(call) identical(call$method, "POST") && !length(call$query), logical(1))))
   expect_identical(as.character(calls[[1]]$body$chemicals), c("CCO", "CCC"))
   expect_identical(calls[[1]]$body$type, "padel")
   expect_identical(calls[[1]]$body$chemIdType, "AnyId")
@@ -181,12 +168,13 @@ test_that("large descriptor responses map once by ordinal and identifier", {
   count <- 5000L
   inputs <- sprintf("input-%05d", seq_len(count))
   local_mocked_bindings(
-    .ct_request = function(...) {
+    .ct_request = function(body, ...) {
+      positions <- match(body$chemicals, inputs)
       descriptor_contract_response(
-        records = rev(lapply(seq_len(count), function(index) {
+        records = rev(lapply(seq_along(body$chemicals), function(index) {
           descriptor_contract_record(
-            smiles = inputs[[index]],
-            descriptors = index,
+            smiles = body$chemicals[[index]],
+            descriptors = positions[[index]],
             ordinal = index - 1L
           )
         })),
@@ -285,9 +273,9 @@ test_that("descriptor routing stays on the effective production or explicit host
       calls[[length(calls) + 1L]] <<- call
       descriptor_contract_response(
         records = list(descriptor_contract_record(
-          descriptors = if (identical(call$endpoint, "rdkit")) seq_len(1024) else c(1, 2)
+          descriptors = if (identical(call$path, "rdkit")) seq_len(1024) else c(1, 2)
         )),
-        headers = if (!identical(call$endpoint, "rdkit")) c("a", "b") else character()
+        headers = if (!identical(call$path, "rdkit")) c("a", "b") else character()
       )
     },
     .package = "ComptoxR"
@@ -300,9 +288,9 @@ test_that("descriptor routing stays on the effective production or explicit host
     "dedicated RDKit"
   )
 
-  expect_identical(vapply(calls, `[[`, character(1), "server"), rep(production, 3))
-  expect_identical(vapply(calls, `[[`, character(1), "endpoint"), c("descriptors", "mordred", "rdkit"))
-  expect_identical(calls[[3]]$options$bits, 1024L)
+  expect_identical(vapply(calls, function(call) call$server$url, character(1)), rep(production, 3))
+  expect_identical(vapply(calls, `[[`, character(1), "path"), c("descriptors", "mordred", "rdkit"))
+  expect_identical(calls[[3]]$query$bits, 1024L)
   expect_identical(Sys.getenv("chemi_burl"), production)
   expect_false(any(aggregate_mordred$fallback_used))
   expect_false(any(dedicated_mordred$fallback_used))
@@ -326,7 +314,7 @@ test_that("successful embedded service failures become descriptor status rows", 
   expect_match(result$error, "invalid structure")
 })
 
-test_that("generic-helper failures propagate without descriptor conversion", {
+test_that("request failures propagate without descriptor conversion", {
   local_mocked_bindings(
     .ct_request = function(...) {
       rlang::abort("transport failure", class = "sentinel_http_error")
@@ -384,7 +372,9 @@ test_that("identifier resolution preserves original queries and duplicate positi
 test_that("run_hook is identity when unconfigured and provides active context", {
   registry <- get(".HookRegistry", envir = asNamespace("ComptoxR"))
   old_config <- registry$config
-  withr::defer(registry$config <- old_config)
+  withr::defer({
+    registry$config <- old_config
+  })
 
   input <- list(params = list(value = 1))
   expect_identical(
@@ -418,7 +408,9 @@ test_that("run_hook is identity when unconfigured and provides active context", 
 test_that("unexpected hook failures are stage-specific and retain parents", {
   registry <- get(".HookRegistry", envir = asNamespace("ComptoxR"))
   old_config <- registry$config
-  withr::defer(registry$config <- old_config)
+  withr::defer({
+    registry$config <- old_config
+  })
   registry$config$test_wrapper <- list(
     pre_request = "descriptor_test_failure",
     post_response = "descriptor_test_failure"
