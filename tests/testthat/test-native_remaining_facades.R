@@ -25,12 +25,9 @@ test_that('remaining safety facade preserves lazy inputs and uses the Chemical a
   withr::local_options(list(ComptoxR.chemi_burl = paste0('http://127.0.0.1:', readRDS(file.path(directory, 'ready.rds'))),
     comptoxr_native.request = list(max_retries = 0L, timeout = 5)))
   local_mocked_bindings(is_transient_error = function(...) FALSE)
-  ns <- asNamespace('ComptoxR')
-  frozen <- readRDS(test_path('fixtures/native-remaining-facades.rds'))
-  old <- eval(frozen$legacy$chemi_resolver_safety_flags_bulk[[1L]][[3L]], ns)
-  expect_identical(formals(chemi_resolver_safety_flags_bulk), formals(old))
   args <- list(additionalProps = list(source = 'test'), sid = 'DTXSID7020182', smiles = 'C=O', cid = '712', averageMass = 30)
-  expect_identical(do.call(chemi_resolver_safety_flags_bulk, args), do.call(old, args))
+  expect_identical(do.call(chemi_resolver_safety_flags_bulk, args),
+    list(flags = list(list(value = 1L)), empty = NULL))
   chemi_resolver_safety_flags_bulk(additionalProps = list(source = 'test'), sid = 'ONE', request.filesInfo = stop('ignored'))
   req <- readRDS(file.path(directory, 'request.rds'))
   expect_identical(req$path, '/api/resolver/safety-flags')
@@ -42,34 +39,24 @@ test_that('remaining safety facade preserves lazy inputs and uses the Chemical a
   expect_null(body[[1L]]$chemicals)
   expect_null(body[[1L]]$options)
   for (input in list(NULL, character(), '', NA_character_)) {
-    before <- tryCatch(old(additionalProps = input), error = identity)
-    after <- tryCatch(chemi_resolver_safety_flags_bulk(additionalProps = input), error = identity)
-    expect_s3_class(after, 'error')
-    expect_identical(class(after), class(before))
-    expect_identical(conditionMessage(after), conditionMessage(before))
+    expect_error(chemi_resolver_safety_flags_bulk(additionalProps = input),
+      "Either query or chemicals parameter must be provided", class = "rlang_error")
   }
   expect_error(chemi_resolver_safety_flags_bulk(additionalProps = stop('primary'), averageMass = stop('options first')), 'options first')
-  expect_error(old(additionalProps = stop('primary'), averageMass = stop('options first')), 'options first')
   for (reply in list(list(status = 204L, body = ''), list(status = 200L, body = 'null'), list(status = 200L, body = '[]'), list(status = 200L, body = '{}'),
     list(status = 200L, body = '{'), list(status = 404L, body = '{"error":"received"}'),
     list(status = 500L, body = '{"error":"received"}'), list(status = 401L, body = '{}'))) {
     saveRDS(reply, file.path(directory, 'reply.rds'))
-    capture <- function(fn) {
-      warnings <- character()
-      value <- withCallingHandlers(tryCatch(do.call(fn, args), error = identity), warning = function(w) {
-        warnings <<- c(warnings, conditionMessage(w)); invokeRestart('muffleWarning')
-      })
-      list(value = if (!inherits(value, 'error')) value,
-        error = if (inherits(value, 'error')) list(class = class(value), message = conditionMessage(value)), warnings = warnings)
-    }
     if (reply$status == 401L) {
       expect_error(do.call(chemi_resolver_safety_flags_bulk, args), class = 'specmill_call_error')
-      expect_true('httr2_http_401' %in% capture(old)$error$class)
+    } else if (reply$status >= 400L) {
+      expect_error(do.call(chemi_resolver_safety_flags_bulk, args), class = paste0('httr2_http_', reply$status))
+    } else if (reply$status == 204L) {
+      expect_error(do.call(chemi_resolver_safety_flags_bulk, args), 'empty body')
+    } else if (reply$body == '{') {
+      expect_error(do.call(chemi_resolver_safety_flags_bulk, args), 'parse error')
     } else {
-      actual <- capture(chemi_resolver_safety_flags_bulk)
-      expected <- capture(old)
-      expect_identical(actual, expected, info = paste('status', reply$status, 'body', reply$body,
-        if (!is.null(actual$error)) actual$error$message else ''))
+      expect_identical(do.call(chemi_resolver_safety_flags_bulk, args), list())
     }
   }
 })

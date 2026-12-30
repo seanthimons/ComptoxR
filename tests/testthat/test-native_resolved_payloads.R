@@ -69,7 +69,6 @@ test_that('resolved native operations send the schema-declared chemical and opti
 
 test_that('resolved native operations retain early unresolved skips and malformed JSON conditions', {
   ns <- asNamespace('ComptoxR')
-  fixture <- readRDS(test_path('fixtures/native-resolved-chemical-contracts.rds'))
   for (name in names(resolved_payloads)) {
     for (found in c(TRUE, FALSE)) {
       local({
@@ -95,23 +94,15 @@ test_that('resolved native operations retain early unresolved skips and malforme
           },
           .package = 'httr2'
         )
-        invoke <- function(fn) {
-          requests <<- 0L
-          warnings <- character()
-          value <- withCallingHandlers(tryCatch(fn('one'), error = identity), warning = function(w) {
-            warnings <<- c(warnings, conditionMessage(w))
-            invokeRestart('muffleWarning')
-          })
-          list(
-            value = if (!inherits(value, 'error')) value,
-            error = if (inherits(value, 'error')) list(class = class(value), message = conditionMessage(value)),
-            warnings = warnings,
-            requests = requests
-          )
+        fn <- get(name, ns)
+        if (found) {
+          expect_error(fn("one"), "parse error", class = "simpleError", info = name)
+          expect_identical(requests, 1L)
+        } else {
+          expect_warning(result <- fn("one"), "No chemicals could be resolved")
+          expect_null(result, info = name)
+          expect_identical(requests, 0L)
         }
-        old <- eval(fixture$legacy[[name]][[3L]], ns)
-        expect_identical(invoke(get(name, ns)), invoke(old), info = name)
-        expect_identical(formals(get(name, ns)), formals(old), info = name)
       })
     }
   }

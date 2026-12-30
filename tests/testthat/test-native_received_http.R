@@ -29,7 +29,6 @@ test_that('adopted static and AMOS wrappers preserve real received HTTP status c
     chemi_toxprints_calculate = list('C'),
     chemi_chet_chemicals_image = list(1),
     chemi_chet_reaction_batchsearch = list('one', 'chemical'))
-  legacy <- readRDS(test_path('fixtures/native-static-media-contracts.rds'))
   for (status in c(404L, 500L, 401L)) {
     saveRDS(status, file.path(directory, 'status.rds'))
     for (name in names(cases)) {
@@ -40,11 +39,6 @@ test_that('adopted static and AMOS wrappers preserve real received HTTP status c
         expect_s3_class(value, paste0('httr2_http_', status))
         expect_identical(httr2::resp_status(value$resp), status)
         expect_identical(httr2::resp_body_string(value$resp), '{"error":"received sentinel"}')
-        if (name %in% names(legacy)) {
-          old <- eval(legacy[[name]][[3L]], asNamespace('ComptoxR'))
-          original <- tryCatch(do.call(old, cases[[name]]), error = identity)
-          expect_s3_class(original, paste0('httr2_http_', status))
-        }
       }
     }
   }

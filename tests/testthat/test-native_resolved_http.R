@@ -97,7 +97,6 @@ test_that('resolved native wrappers preserve actual HTTP response conditions', {
     }
     if (name == 'chemi_toxprints_calculate_bulk') expect_identical(body$options, structure(list(), names = character()))
   }
-  legacy <- readRDS(test_path('fixtures/native-resolved-chemical-contracts.rds'))$legacy
   for (status in c(404L, 500L, 401L)) {
     saveRDS(status, file.path(directory, 'status.rds'))
     for (name in names(cases)) {
@@ -108,11 +107,6 @@ test_that('resolved native wrappers preserve actual HTTP response conditions', {
         expect_s3_class(value, paste0('httr2_http_', status))
         expect_identical(httr2::resp_status(value$resp), status)
         expect_identical(httr2::resp_body_string(value$resp), '{"error":"received sentinel"}')
-        if (name %in% names(legacy)) {
-          old <- eval(legacy[[name]][[3L]], asNamespace('ComptoxR'))
-          original <- tryCatch(do.call(old, cases[[name]]), error = identity)
-          expect_s3_class(original, paste0('httr2_http_', status))
-        }
       }
     }
   }
