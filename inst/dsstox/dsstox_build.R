@@ -1,6 +1,6 @@
 # DSSTox Database Build Pipeline
 # ================================
-# Downloads DSSTox dump from EPA Clowder, converts to long-form DuckDB.
+# Stores DSSTox properties and a long-form lookup in DuckDB.
 # Output: tools::R_user_dir("ComptoxR", "data") / dsstox.duckdb
 #
 # Usage:
@@ -160,11 +160,10 @@
     ))
   }
 
+  .dsstox_properties(dsstox_db)
   .dsstox_lookup(dsstox_db)
   final_count <- DBI::dbGetQuery(dsstox_db, "SELECT count(*) AS n FROM dsstox")$n
   cli::cli_alert_success("Built dsstox table: {format(final_count, big.mark = ',')} rows.")
-
-  DBI::dbExecute(dsstox_db, "DROP TABLE dsstox_raw")
 
   metadata <- data.frame(
     key = c("build_date", "dsstox_release_date", "dsstox_clowder_id", "builder", "builder_version"),
@@ -222,29 +221,52 @@
   DBI::dbExecute(
     dsstox_db,
     paste0(
-      "CREATE TABLE dsstox_raw AS
+      "CREATE TEMP TABLE dsstox_raw AS
        WITH source AS (
-         SELECT *, regexp_full_match(parse_filename(filename), 'DSSToxCCDdump[0-9]*[.]csv', 'i') AS ccd
+         SELECT *, regexp_full_match(parse_filename(__source_file), 'DSSToxCCDdump[0-9]*[.]csv', 'i') AS __ccd
          FROM read_csv(
            [",
       csv_list_sql,
       "],
-           filename = true,
+           filename = '__source_file',
            all_varchar = true,
            union_by_name = true,
            parallel = false,
            null_padding = true,
            nullstr = ['-', '']
          )
+         -- Supply typed NULLs for optional columns missing from every input file.
+         UNION ALL BY NAME
+         SELECT NULL::VARCHAR AS DTXCID, NULL::VARCHAR AS AVERAGE_MASS,
+                NULL::VARCHAR AS MONOISOTOPIC_MASS, NULL::VARCHAR AS QSAR_READY_SMILES,
+                NULL::VARCHAR AS MS_READY_SMILES
+         WHERE false
        )
        SELECT DTXSID, PREFERRED_NAME, CASRN,
-              CASE WHEN ccd AND INCHIKEY = 'NA' THEN NULL ELSE INCHIKEY END AS INCHIKEY,
-              CASE WHEN ccd AND IUPAC_NAME = 'NA' THEN NULL ELSE IUPAC_NAME END AS IUPAC_NAME,
-              CASE WHEN ccd AND SMILES IN ('NA', 'NULL') THEN NULL ELSE SMILES END AS SMILES,
-              CASE WHEN ccd AND MOLECULAR_FORMULA = 'NA' THEN NULL ELSE MOLECULAR_FORMULA END AS MOLECULAR_FORMULA,
-              CASE WHEN ccd AND IDENTIFIER = 'NA' THEN NULL ELSE IDENTIFIER END AS IDENTIFIER
+              CASE WHEN __ccd AND INCHIKEY = 'NA' THEN NULL ELSE INCHIKEY END AS INCHIKEY,
+              CASE WHEN __ccd AND IUPAC_NAME = 'NA' THEN NULL ELSE IUPAC_NAME END AS IUPAC_NAME,
+              CASE WHEN __ccd AND SMILES IN ('NA', 'NULL') THEN NULL ELSE SMILES END AS SMILES,
+              CASE WHEN __ccd AND MOLECULAR_FORMULA = 'NA' THEN NULL ELSE MOLECULAR_FORMULA END AS MOLECULAR_FORMULA,
+              CASE WHEN __ccd AND IDENTIFIER = 'NA' THEN NULL ELSE IDENTIFIER END AS IDENTIFIER,
+              CASE WHEN __ccd AND DTXCID = 'NA' THEN NULL ELSE DTXCID END AS DTXCID,
+              CASE WHEN __ccd AND AVERAGE_MASS = 'NA' THEN NULL ELSE AVERAGE_MASS END AS AVERAGE_MASS,
+              CASE WHEN __ccd AND MONOISOTOPIC_MASS = 'NA' THEN NULL ELSE MONOISOTOPIC_MASS END AS MONOISOTOPIC_MASS,
+              CASE WHEN __ccd AND QSAR_READY_SMILES IN ('NA', 'NULL') THEN NULL
+                   ELSE QSAR_READY_SMILES END AS QSAR_READY_SMILES,
+              CASE WHEN __ccd AND MS_READY_SMILES IN ('NA', 'NULL') THEN NULL
+                   ELSE MS_READY_SMILES END AS MS_READY_SMILES
        FROM source"
     )
+  )
+}
+
+.dsstox_properties <- function(dsstox_db) {
+  DBI::dbExecute(
+    dsstox_db,
+    "CREATE TABLE dsstox_properties AS
+     SELECT DTXSID, DTXCID, AVERAGE_MASS, MONOISOTOPIC_MASS, QSAR_READY_SMILES, MS_READY_SMILES
+     FROM dsstox_raw
+     ORDER BY DTXSID"
   )
 }
 

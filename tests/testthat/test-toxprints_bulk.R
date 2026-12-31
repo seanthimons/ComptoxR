@@ -1,15 +1,26 @@
-# Compares chemi_toxprints with the pre-replacement GET sibling recorded for #353.
-test_that('ToxPrint bulk replacement preserves its GET sibling', {
-  root <- test_path('../..')
-  path <- test_path('fixtures/toxprints-bulk-before.json')
-  skip_if_not(file.exists(path))
-  skip_if_not(file.exists(file.path(root, 'R/chemi_toxprints.R')), 'needs the source checkout; R/ is not in the installed package')
-  before <- jsonlite::read_json(path)
-  old <- eval(parse(text = before$GET_prefix, keep.source = FALSE)[[1L]][[3L]], baseenv())
-  current <- eval(parse(file.path(root, 'R/chemi_toxprints.R'), keep.source = FALSE)[[1L]][[3L]], baseenv())
-  expect_identical(formals(current), formals(old))
-  expect_identical(body(current), body(old))
-  expect_identical(names(formals(chemi_toxprints_bulk)), 'query')
+test_that("ToxPrint GET keeps the response envelope and accepts an optional profile", {
+  withr::local_options(list(ComptoxR.chemi_burl = "https://example.invalid"))
+  fixture <- test_path("fixtures/toxprints-canonical-response.json")
+  payload <- readBin(fixture, "raw", file.size(fixture))
+  requests <- list()
+  local_mocked_bindings(req_perform = function(req, ...) {
+    requests[[length(requests) + 1L]] <<- req
+    httr2::response(status_code = 200L, headers = list(`Content-Type` = "application/json"), body = payload)
+  }, .package = "httr2")
+
+  expect_identical(names(formals(chemi_toxprints_bulk)), "query")
+  result <- chemi_toxprints("CCO")
+  expect_identical(result, list(structure(jsonlite::read_json(fixture), query = "_static_")))
+  expect_identical(requests[[1]]$method, "GET")
+  expect_identical(requests[[1]]$url, "https://example.invalid/api/toxprints?smiles=CCO&headers=false")
+  chemi_toxprints("CCO", headers = TRUE, profile = "toxprint_V2_0_r711")
+  query <- httr2::url_parse(requests[[2]]$url)$query
+  expect_identical(query$smiles, "CCO")
+  expect_identical(query$headers, "true")
+  expect_identical(query$profile, "toxprint_V2_0_r711")
+  expect_error(chemi_toxprints(NULL), "Required input")
+  expect_error(chemi_toxprints(""), "Empty query parameter")
+  expect_length(requests, 2L)
 })
 
 test_that('ToxPrint bulk builds cleaned canonical chunks without CTX authentication', {

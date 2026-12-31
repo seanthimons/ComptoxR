@@ -558,7 +558,7 @@
       }
     },
     "R/chemi_descriptors_bulk.R": {
-      "hash": "f9ceffb0b56fd0f746b0936209ba78edd530ec4b6b77e5fffec55075f28d88a4",
+      "hash": "601dd987332bb1525551f768b9d1697d0027e71591274aaf0507a5e130d13bce",
       "operations": "chemi_descriptors POST /api/descriptors",
       "routes": {
         "chemi_descriptors POST /api/descriptors": [
@@ -658,7 +658,7 @@
       "operations": "chemi_mordred GET /api/mordred"
     },
     "R/chemi_mordred_bulk.R": {
-      "hash": "c857533402438e29455f5eac98b86863687258798ff9ba71203cc6eb92a48f16",
+      "hash": "8d9c96de0a87e87ffefc6313be97120c211f974c076177b102f911ddd5022e6f",
       "operations": "chemi_mordred POST /api/mordred"
     },
     "R/chemi_mordred_metadata.R": {
@@ -714,7 +714,7 @@
       "operations": "chemi_padel GET /api/padel"
     },
     "R/chemi_padel_bulk.R": {
-      "hash": "103bff0190eb730bc986e3566594e4beabe2389df0a34863d53de669d9c7b0e9",
+      "hash": "3c155399a7ecc2d2dad77b9146e2dcf594d966f59cb553d924b59d8b1a1b7925",
       "operations": "chemi_padel POST /api/padel"
     },
     "R/chemi_padel_metadata.R": {
@@ -782,7 +782,7 @@
       "operations": "chemi_rdkit GET /api/rdkit"
     },
     "R/chemi_rdkit_bulk.R": {
-      "hash": "afbcda37a7e8df7c7d76b0427b4c758a8c475399421eb4038fc95e049078170d",
+      "hash": "d69d6c3bc0a82d7391b723ac53dbf51d54601478c43dfaceff7c017eab14ff98",
       "operations": "chemi_rdkit POST /api/rdkit"
     },
     "R/chemi_rdkit_metadata.R": {
@@ -1142,7 +1142,7 @@
       "operations": "chemi_toxprints GET /api/toxprints/assays/check"
     },
     "R/chemi_toxprints_bulk.R": {
-      "hash": "51fcaab538bf00a7671a858e4f94819b67abb7da3dadf8e6735a35c5c4a760bb",
+      "hash": "7dd6f82f0dfaff2cc6f37b198ff5a4cf886f41ff28af30f35d1bcad5cda4f6d2",
       "operations": "chemi_toxprints POST /api/toxprints"
     },
     "R/chemi_toxprints_calculate.R": {
@@ -1206,7 +1206,7 @@
       "operations": "chemi_webtest GET /api/webtest"
     },
     "R/chemi_webtest_bulk.R": {
-      "hash": "6cefe6f3331d9f34d21ec4853ea1f1123bda4ba40e539002dcff8dbf8d4a94d0",
+      "hash": "c95e36d63bdb5fa5afb4e97a8fd5943a7e98f25664e900eb03c3d25bff791661",
       "operations": "chemi_webtest POST /api/webtest"
     },
     "R/chemi_webtest_export_append.R": {
@@ -1222,7 +1222,7 @@
       "operations": "chemi_webtest GET /api/webtest/predict"
     },
     "R/chemi_webtest_predict_bulk.R": {
-      "hash": "060cc325e3ac4265bd653e83cda878875dbcce2e9733257db669b13fbfcf821e",
+      "hash": "5965938ff4f12f481fea735c63805a07276e895cfeb4f5aa76a4d04a324be818",
       "operations": "chemi_webtest POST /api/webtest/predict"
     },
     "R/chemi_webtest_predict_export.R": {
@@ -3005,7 +3005,7 @@
     "R/chemi_chet_version.R": "5f1f079422a7a2cdaf1824f9db8b970ac18ec030c169a92be570fcbb0bdf738d",
     "R/chemi_classyfire.R": "dc395812ffcad907176aad00e0bb03cfd3141e4d4c9e92d78f5f6e8b7f8355be",
     "R/chemi_descriptors.R": "c65449607fbc5b0d132b4db591f67b4cef507704dc1a312d3b5238b939d527ff",
-    "R/chemi_descriptors_bulk.R": "f9ceffb0b56fd0f746b0936209ba78edd530ec4b6b77e5fffec55075f28d88a4",
+    "R/chemi_descriptors_bulk.R": "601dd987332bb1525551f768b9d1697d0027e71591274aaf0507a5e130d13bce",
     "R/chemi_descriptors_metadata.R": "39a12c42c9fd0f411ecd4931fc2a54db56f4ce7e38ea8c831794ee7d2efd7743",
     "R/chemi_descriptors_version.R": "d57651e0eb8c4496d0a709b2ef2b80b3017822c2fac8d4d1a878a7fe1bacdd15",
     "R/chemi_hazard.R": "27cc077878a3fab12fe216400e570ac8cc3b97dd1c4400dd141c3c799b417a45",
@@ -3021,7 +3021,7 @@
     "R/chemi_hazard_reports_export.R": "8790e90821ff2c935824c4335cf538cbfebb624e7477331cb1d89a41551efc56",
     "R/chemi_hazard_version.R": "bea34229aeb79ab88358c92172f173c4e47a29a4ec9ed06e574a7bd96c8bb0e2",
     "R/chemi_mordred.R": "39f408d811a369e65c2eed042dac8ab234c4177090c17562d162dc8974e3dbe8",
-    "R/chemi_mordred_bulk.R": "c857533402438e29455f5eac98b86863687258798ff9ba71203cc6eb92a48f16",
+    "R/chemi_mordred_bulk.R": "8d9c96de0a87e87ffefc6313be97120c211f974c076177b102f911ddd5022e6f",
     "R/chemi_mordred_metadata.R": "30c6b8d56c7b4e56d35d0387383c549be389ee506d068ff503ca7f411a35dce9",
     "R/chemi_mordred_version.R": "3ed4d501cfc1c7ea00f398a6a8b0e1c97081e3a3e297d54a00795c78c97b7ad4",
     "R/chemi_ncc_cats.R": "f7bbca9ead3c01bda41105f8d88a969870fc0683c5cdd0bdd1fb2b4c5ab01eb6",
@@ -3035,7 +3035,7 @@
     "R/chemi_opera_report.R": "ed749f6f0bd077f85f28c895b5d0371d5f3270fc789fc52633beebb02c1a6760",
     "R/chemi_opera_version.R": "4f60b7924c5eb330abfc2cd2af21ad3d784d35ce6cfc2a812d8a26a27de62d07",
     "R/chemi_padel.R": "e71651c1ec68993fbecffcfd0e35259c74af2a7802c7c94d684eef8d9e38b12b",
-    "R/chemi_padel_bulk.R": "103bff0190eb730bc986e3566594e4beabe2389df0a34863d53de669d9c7b0e9",
+    "R/chemi_padel_bulk.R": "3c155399a7ecc2d2dad77b9146e2dcf594d966f59cb553d924b59d8b1a1b7925",
     "R/chemi_padel_metadata.R": "a29604c45d77b1c96a26f1ce154f0226eabf854ad7e753b92e8c3b47597f3d80",
     "R/chemi_padel_version.R": "4d9c2a4a0d6a7bbae19709d6303ba886c392c0035c751c04bfd7ad7770b4db1c",
     "R/chemi_pager_policy.R": "79195ef92d821a323958c4958412557f36bc5e4034b905e80cd573c77b3375a4",
@@ -3053,7 +3053,7 @@
     "R/chemi_predictor_models_predict_bulk.R": "4e829505a4c8800837024cf2f709a80e5aecd6c2138746172a36c79b891e8e10",
     "R/chemi_predictor_models_version.R": "06ddb118b1c2ea2b681e5740326538bc4de65361a8d159377541855cff35d173",
     "R/chemi_rdkit.R": "3bfd25618d6b36ea5aa9f2f2056749df543da6ab2d1902988c7d82bfa7633acd",
-    "R/chemi_rdkit_bulk.R": "afbcda37a7e8df7c7d76b0427b4c758a8c475399421eb4038fc95e049078170d",
+    "R/chemi_rdkit_bulk.R": "d69d6c3bc0a82d7391b723ac53dbf51d54601478c43dfaceff7c017eab14ff98",
     "R/chemi_rdkit_metadata.R": "5f1602dacd1e5e7d383582dccd82cd2a669b922f66fce48aee375a215bf1f518",
     "R/chemi_rdkit_version.R": "aea79e51d1c6ac4e1bccd428b9482cdbd32f103fe8212452fc226a6fd2746ee3",
     "R/chemi_resolver_ccte_list.R": "9ace06e036fc9fce5e0305271c0d4e964873353c342ce5b8e2122460327a4695",
@@ -3083,7 +3083,7 @@
     "R/chemi_resolver_hcodes.R": "2eb9152363605fda1f10f81ab9b40cd75e7bdd843a109cdc6b39afeba36b9f3c",
     "R/chemi_resolver_links.R": "29cb9318cebb866cbd1a28f89b1ce9399a8acd9841dc16aa60d7de20037ef8d8",
     "R/chemi_resolver_lookup.R": "69e985a3763e9b7c6c967895a2b9bbeae6848be63261c0ac578b863b944bff46",
-    "R/chemi_resolver_lookup_bulk.R": "5772110329e515d518b5c4f6c34aa7aea8ca3128e184a41f053d84eb086a2fe1",
+    "R/chemi_resolver_lookup_bulk.R": "b44f8908ad250584b27c441eff89e10edb6e3cad09a4c7721e186d0cc513e4a1",
     "R/chemi_resolver_lookup_casrn.R": "270c9a65fc9ef7a961583f5ea60706d3c9ed1d52dae3ee1d77b2f2587a0f9a05",
     "R/chemi_resolver_mesh.R": "b98b4eadc7383e48959e6516368e9ca47311ddfe21db7884e1b4d505f168682c",
     "R/chemi_resolver_metadata.R": "76a4876b28aeda6c1afa377ea5984e2995fc95b68bce2c2f3a18ac69c43404ce",
@@ -3096,7 +3096,7 @@
     "R/chemi_resolver_safety_flags_bulk.R": "096a4d76cedc9b2fd8227a0ad67dd6d51ba5e616b658b6cd062910fae639888f",
     "R/chemi_resolver_universalharvest_cart.R": "125cc8d85b812a9ee4758e84aa086954929325909f1248a265bac2c47db0a42a",
     "R/chemi_resolver_version.R": "484975de5ca9a370f3d13901f3ef94647299c30d45698586368ade9c1d3f4336",
-    "R/chemi_response_policy.R": "c20598607a4081d4ed459d07eab4a130d59021b3191e242cb55e2a6ee2079bd8",
+    "R/chemi_response_policy.R": "b3146e0d120dbcac3e68b73b36b90fd1a9f856f9a8ade2c356db4666a9c76cb3",
     "R/chemi_safety.R": "9b612c3dfbe556e0b94a512af96af2a8e7ac46c0c074217aeda0191da47e1cf8",
     "R/chemi_safety_metadata.R": "628ec3d39afd4088e639965c4c8968cb4137eb90366790e1e599ada272702b11",
     "R/chemi_safety_rqcodes.R": "fd4e61115c1b3af74cb41b70c1b53a71459401b1acc801ab7cdb684a130a1adc",
@@ -3148,7 +3148,7 @@
     "R/chemi_toxprints_assays.R": "f20b4bf9e16c0aeaea916b58e3f459c296dfb7145b0ff85f030c6be5efe879de",
     "R/chemi_toxprints_assays_by_name.R": "cdd1ad2aa502795c830fccfe2c41d0019b8b1ca053e276f882c722b83196e84d",
     "R/chemi_toxprints_assays_check.R": "a9ee3dd523d0c94ac3d8ae904f18e8b7aaa430e4bdfeb190371f532dca2cafde",
-    "R/chemi_toxprints_bulk.R": "51fcaab538bf00a7671a858e4f94819b67abb7da3dadf8e6735a35c5c4a760bb",
+    "R/chemi_toxprints_bulk.R": "7dd6f82f0dfaff2cc6f37b198ff5a4cf886f41ff28af30f35d1bcad5cda4f6d2",
     "R/chemi_toxprints_calculate.R": "6cef745a020a71bf2a0951de4a23d23c0ae7e407063d2803112c00f651373298",
     "R/chemi_toxprints_calculate_bulk.R": "cdadef10b25bed9904296d36eab18fcb2a2a883f79252a5f8187a94b9adbb477",
     "R/chemi_toxprints_chemicals_categories.R": "5b821421e8d752cdad6e5e22cb6b139cdb715d45aed7c26250e44610e9a8e9cd",
@@ -3164,11 +3164,11 @@
     "R/chemi_toxprints_toxprints_categories.R": "7828e06ac7b576a6e78299244cbd40b38db946f94f14cd21f615aff5860bdf72",
     "R/chemi_toxprints_version.R": "ecbb66f02e2d22473e0e41dc299fb9d13a3f11dbd68f02c35a4d7b888848179f",
     "R/chemi_webtest.R": "b3e3d82e062b6c2f3b1ae867cfb7d5ac5bacc44862b651fc0a6072c5b2f222e0",
-    "R/chemi_webtest_bulk.R": "6cefe6f3331d9f34d21ec4853ea1f1123bda4ba40e539002dcff8dbf8d4a94d0",
+    "R/chemi_webtest_bulk.R": "c95e36d63bdb5fa5afb4e97a8fd5943a7e98f25664e900eb03c3d25bff791661",
     "R/chemi_webtest_export_append.R": "08ab2e3a3bf24ffffccd225d3043aa8637402783a3f6f7225e798b4ae61d5906",
     "R/chemi_webtest_metadata.R": "82fa8eafe584c20240799124f5a278ee72082b83aaca403ab54ac70ee0985801",
     "R/chemi_webtest_predict.R": "7be009743e726eb2b6bde01af6aa79975e1036e10c6c8ec4c65a71d27082f827",
-    "R/chemi_webtest_predict_bulk.R": "060cc325e3ac4265bd653e83cda878875dbcce2e9733257db669b13fbfcf821e",
+    "R/chemi_webtest_predict_bulk.R": "5965938ff4f12f481fea735c63805a07276e895cfeb4f5aa76a4d04a324be818",
     "R/chemi_webtest_predict_export.R": "e7c38e0c1183cb49220bc262c381ad585b0174c3a8b5a152f65a13b64b8d223c",
     "R/chemi_webtest_report.R": "49d232629d1a90801a07e7ada11504b2f541381b201e885d135dea27aab16861",
     "R/chemi_webtest_version.R": "706ce799d13f670a199c00b305be7880578058523a17cdc955c19433fe6554cc",
@@ -3355,15 +3355,15 @@
     "R/hooks_classyfire.R": "c4de723661190d22865e2793afce1367e8e2348a4882c1e94ba1b570c119b6ba",
     "R/hooks_compound.R": "17cf5eb56f4266a432c45a325b211410780a79e865155244c6391ab9c23dbf2f",
     "R/hooks_cts.R": "6bbd4e041d6347bdedd0b05f23e9b8523912b93b353c03e9ef9a51c13b35970e",
-    "R/hooks_descriptors.R": "a94ed1b169ec8cd20adb9fef70cf11ae7c221bc92c0d4b3485c80e11a0e5ba43",
+    "R/hooks_descriptors.R": "da5128cd0f0157f9986fc8d26f89e2ec37a34c8e5a2af443b0fe6b7387112490",
     "R/hooks_epi.R": "2d73c60fe7b12ec5a5a0e4b398c39af42779bb05338d081f26e071719f7d772f",
     "R/hooks_hazard.R": "52ccb3a00880c5f70ec1e3639abc24c4adbbd6736a846c8cf72ae3a085694f3e",
     "R/hooks_list.R": "6f92d7ba988fd37d68006f50eed0286854c56c2a81597c3d9ca04bb1c2be4167",
     "R/hooks_property.R": "ed4fe401fdc72e4c390ab495667c7e410f5472967d49b782d35a7243a9fbfcc2",
     "R/hooks_search.R": "fbab4456a1dbbe7cb895e736b6425391d88dc535e73530fb5dff9b8ce0d8ecb0",
     "R/hooks_validation.R": "38fada5f966ce47ba92879c834917507c4b7ac97b1c84f6c3943bcbe573efe89",
-    "R/hooks_webtest.R": "f5f26aa24e149399f30b797375e97534c26c75e2689d2b7a25fd8e070c69750e",
-    "R/input_policy.R": "6cf8bde8f3c9c326a2dd0b3bfbd3cb31bf119b42d35aaef055240fae24f6df7e",
+    "R/hooks_webtest.R": "7af765a27e8c5fe947f5efa1101e26c9b1272de6ff43a2a6a4122b4d803985d4",
+    "R/input_policy.R": "a5bd74d09c2feda5897dc3aba31ebafd82cf4af1a7ee372d05e7cc0527999f5f",
     "R/mappings.R": "a9d3db6e4d85926d7a9ce1de04eaae47bd893279bcbe32ec21815d4b57a238f0",
     "R/misc_functions.R": "ff0fc14c243a36c6bd89169895df20a9634723058e1284984ed0dc343647172e",
     "R/package_sitrep.R": "d17c58b5457d769dc97725b323a7faf335cf4357f4df473588650ae36645ff26",
@@ -3398,23 +3398,23 @@
     "apis/chemi_amos.yml": "4e14da0293f5dc380b70ae5d8219540c6cfb56da2cf7c1e88182e39a97257dc9",
     "apis/chemi_arn_cats.yml": "c5216943ee0c6934833a672ff207a8e7d308cbde4f72ac048bb8b7d004ac7748",
     "apis/chemi_chet.yml": "70e955eff35c310142d3162e9c67ef2ee76e30137397a28a9542775bb96dd9ca",
-    "apis/chemi_descriptors.yml": "e9efaab6b577c4806ef3d2445299ebb7b120d9d5a5c02edbff8918b9d2b30c98",
+    "apis/chemi_descriptors.yml": "d44b792975a09799d4da24d0863a87aaec90be973c4386c0cdb22061fc85ed49",
     "apis/chemi_hazard.yml": "68cbcd93d3cd581fd0a806d0f2033020537840404064eb05dcde92a2991a02a4",
-    "apis/chemi_mordred.yml": "15fde8bbb0b9653322b6c793e03820a9541dba6f3709c4d71a78ad0aab3c4906",
+    "apis/chemi_mordred.yml": "5f9abb0f59bdba3ea1fc9521d82690f007475799bf85b8bcea710c494a142a63",
     "apis/chemi_ncc_cats.yml": "8cd00b8a9afdefc02edaf45751223c39f999d7f663e06a1c951a6febbd74c4a8",
     "apis/chemi_opera.yml": "c606f3568077c8382f76219ec246728b2dbd2e486dccf9998606add104bad5dd",
-    "apis/chemi_padel.yml": "1f2ce41d8715b4c40f006db294acd8c1426bd0428629866a44a0e19530a37396",
+    "apis/chemi_padel.yml": "6e5391e4034c744a115cef50c08ed732c751f0592f49bbae1d8f75396ec6b94b",
     "apis/chemi_pfas_atlas.yml": "f790dfa66dd2ed92f4e4e56370c4193482f7487597f417a88cae75070e659c39",
     "apis/chemi_pfas_cats.yml": "e587f4721027a274df1ceb3af58bdd7a71c67a5d8a01068ca98781614639ec08",
     "apis/chemi_predictor_models.yml": "323af23e978240e9a0ddd753b1d94f4dc083b5d17514b4408411f0a49958027a",
-    "apis/chemi_rdkit.yml": "85c30c56a52539600477f3724401538f5bdf47df1068c1c89684c26dc85c4bab",
-    "apis/chemi_resolver.yml": "60925e2bed006e14056b94be802397f369cb3724a89d8f5e664451966fda749d",
+    "apis/chemi_rdkit.yml": "00a75b1e98297516891d18f29144d4eb5956df9610e805cc884ee10af19fbf6c",
+    "apis/chemi_resolver.yml": "dd41173c064369a78693d9f1921bd3dd5367291a85169d8cafd668a5bf706588",
     "apis/chemi_safety.yml": "600adbe8bb022e8ade45144ac6dd14d9fe51ff65b98f1dd15559a2b518d9528b",
     "apis/chemi_search.yml": "b9a274f1367cef7381f6d1a0706b32041fcf0e6b87692ef4c6c6f128fc12bdb7",
     "apis/chemi_services.yml": "d17cb83f3de5d5e33b39b846c41e1d41b1e11c143f9c1d65f1219e1051516ae9",
     "apis/chemi_stdizer.yml": "3453bb338543f0ebfbd95ebc4060eb06945889764d37d693adda70a7492a8acc",
-    "apis/chemi_toxprints.yml": "2853bd805e3dc6d698d4e0ddd815c6c69192a3be89863beb2fadcfad8c7b8bc7",
-    "apis/chemi_webtest.yml": "2104cd504cee82822b67b384f08c9aeeeaf247fb4a6a291d74f1d1f09db9e1fd",
+    "apis/chemi_toxprints.yml": "eefde18085de36129adf7359d051095eb2a753186e77598eb31b7981a9bb6457",
+    "apis/chemi_webtest.yml": "76cd5c3b3c7dc334b977cd1a5d1631ae5c9af7249ae4180006e00f9876177b1c",
     "apis/cts.yml": "55aa9c560a1f89ad7dcb4342462c48abd4d7668dccf5b2219b99cdd883254b8a",
     "apis/ctx_bioactivity.yml": "f36ce6d55279f2a949a8967d1201788085fd259a86784ff3a17159880fb8232f",
     "apis/ctx_chemical.yml": "20a8d3f2ad5a37b3ada649097540bf3a6f69af8c2a1b11fa4674ef0ae1113c6b",
@@ -3435,13 +3435,13 @@
     "data/toxprint_ID_key.rda": "f27995d06ca7dbf0d59549e83bce671dfd0a5c4ac2951c935ce074a2ebf67387",
     "data/toxprint_dict.rda": "953f9e60d04f27ecc004087f96ce3ad1c70799dcc1ecfd759bf6b39e91e94cea",
     "data/toxvaldb_sourcedict.rda": "bae46b564a3c12d6a67b0ed8f7ed6706a8e952c25531a54efd87c2f8af37ffd4",
-    "dev/specmill_callbacks.R": "fd48e447686e34fc182aaf30c14b76316e21fb294ef2f11c731fa0ed355cea82",
+    "dev/specmill_callbacks.R": "402ba5347d1da4ebd8560659369749553b8c620506adf29fc7788e5395d23cce",
     "dev/specmill_pubchem_callbacks.R": "5a2f97f019896740ddccd254c079960048bee3c62b9db8883a6851007ba225a2",
     "inst/WORDLIST": "fb105d0177706f87298f7211264987fbd6f28d6e1f18a9c62367cd4eb06522fa",
     "inst/diagnostics/chemi-probes.json": "d9fc4fa297540f7eaa0b01832103499141f5b3398d5839babc5b89bf2d6f93a4",
-    "inst/dsstox/dsstox_build.R": "b20d176e0c80c747e2aaff8614ba1c1680cf8a4dbace5b0bac336dc2a3ddd844",
+    "inst/dsstox/dsstox_build.R": "6263180a6ddfab7963c1d3646d5f1d91cb123aa70f1efb748c7de0bcf9462e32",
     "inst/ecotox/ecotox_build.R": "e64cc379a096d2d23784e0190fde486e8f39cf54c265a8c4ad4afa1fea77de5e",
-    "inst/hook_config.yml": "8e24ca57009ef33c2022007927d9d4e2b7a9f428914c4a803927f608f19e2c23",
+    "inst/hook_config.yml": "c82269d448ea687c54c66c3ef59389c050742d468176f88ff097d3976c020f80",
     "inst/hook_config_generated.yml": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "inst/plumber/ctx/plumber.R": "40fa4dcaf1112fd0bdafd84816589f45931de5f6d34bd052bdabc0cd553a8504",
     "inst/plumber/ecotox/plumber.R": "f596a01091c3ce57c21b711edd306d6454fa7ff35e3fc202d61de1092022af2e",
@@ -3582,7 +3582,7 @@
     "man/chemi_chet_version.Rd": "7f830104f9132f3dcf5b471c2d5b22231e38eba45778dcb62396386d7b064964",
     "man/chemi_classyfire.Rd": "b2369a98dc4363a37f1d72b35c4173b6367938ba3f7d0cc5175c51bbee6d2d75",
     "man/chemi_descriptors.Rd": "1f8ff48cf4bdb0500d34dae3633d72134611772e108b1a76b973d7270971d17d",
-    "man/chemi_descriptors_bulk.Rd": "6877f3fde5d29efba4e00ed77bf3b05e3fd25d79aff011681757e669fd356245",
+    "man/chemi_descriptors_bulk.Rd": "37fe2b232f9726a9571a585a1741851784240ea197a9fbdb932df13761854d2f",
     "man/chemi_descriptors_metadata.Rd": "7abd63f225405ab33caf1fd1d1e45b3a04ad881cddc23e10e08f3716c1d719ed",
     "man/chemi_descriptors_version.Rd": "3f0c3ebad2d562c23739fec74b4f45cf17ff6952411d8b006e9d7a4422340b2b",
     "man/chemi_hazard.Rd": "38eb3714ddb7c2e33b6617a0a6f5761f1020ac3bf9048e74c9659c06d4c8426a",
@@ -3598,7 +3598,7 @@
     "man/chemi_hazard_reports_export.Rd": "47ced2d8a80f0ff82195cbb6fab3863e0d9dea46e683a455566e5a8dfe502156",
     "man/chemi_hazard_version.Rd": "944478dc98a0181551b4b2cf1055f48ae8726a2c73033897a5a9ab8ee30c809a",
     "man/chemi_mordred.Rd": "d8832ab5dcc3057fe6e18570d4be5fb8147fb70689c0b811b3eca01719dd86db",
-    "man/chemi_mordred_bulk.Rd": "45e35db4cd3309996b84b553dc11a9b144d7b3d69f8742dea06d5f146db3b10c",
+    "man/chemi_mordred_bulk.Rd": "0cd276d7c2f2398798f7e0632c34659b303fdd971ce95d5ed9458f31d805dff1",
     "man/chemi_mordred_metadata.Rd": "3a3b9eed52ef6f887821146cfcda352d519fecf890de6c2660ecd6c5a18399d0",
     "man/chemi_mordred_version.Rd": "025acdd11fbe187903df3133595f67f5111b9108c38f30b0c5a38d95d4e06899",
     "man/chemi_ncc_cats.Rd": "6486e35031ac1532760598451e22fec6596a45f14caf8ef0a27caa3a24788769",
@@ -3612,7 +3612,7 @@
     "man/chemi_opera_report.Rd": "6ecf2bcd5e25ce7911c346d39c1440d549fe420fe31fa1ed6b0215cdd22b1a89",
     "man/chemi_opera_version.Rd": "4bb6e7f160cd7207281e5c67696bb125317c4e315be647c7836a8fea413338d3",
     "man/chemi_padel.Rd": "9152cdc06f49c2fcd7a72965c78aeda8f38d90b7751ab954a0fa44464674f057",
-    "man/chemi_padel_bulk.Rd": "c212bff5ed6ecba10c7b9c09cd4afdd06cf3f1c244095d3fa11de24c59fb6244",
+    "man/chemi_padel_bulk.Rd": "d8b1b399ed1f0ca24070e52e1622777272e9754d3a17f418a1eb0751d4e75405",
     "man/chemi_padel_metadata.Rd": "bc94c74881f62ec6320fbe70be84bbacba4689a5c5284b7cd93370e3b87460eb",
     "man/chemi_padel_version.Rd": "f861b4cea9c64337e5cae0851fee7e1301f9753320f3eebf3919847ae721904e",
     "man/chemi_pfas_atlas.Rd": "a4e93ee5423ff6fd10a736c0ebe05fe740cf9efd5a7a14c40d36edbfb93e107a",
@@ -3629,7 +3629,7 @@
     "man/chemi_predictor_models_predict_bulk.Rd": "08249aee91045128135ad700cf97a4f33608eb78dd098933e2d741c1500ce1b8",
     "man/chemi_predictor_models_version.Rd": "4b1f33700e2f5f3d77ccd0dd6efbc3889439875e0509d3960d2d1c2543949837",
     "man/chemi_rdkit.Rd": "4285b1da86003048050e83d11c9e3f279860a2c2b1f59026a49f53c8c5893c1a",
-    "man/chemi_rdkit_bulk.Rd": "c608ab41308e1391cca52ab3cedf0211100ddd5ebc56e2a4bb94c72e68f50a4b",
+    "man/chemi_rdkit_bulk.Rd": "5b54a61513f9db8c77abde959cfbbf6868ed76db0fecce3fcc08bc73eb327017",
     "man/chemi_rdkit_metadata.Rd": "baea5ee0ae910edb3b447664c55469b50d5780ed4751b770cdd415201a425f53",
     "man/chemi_rdkit_version.Rd": "af53faf60af0c75448a07dbbf39db0f73612c98ae2b26bbec21f8d40a834c833",
     "man/chemi_resolver_ccte_list.Rd": "783751c4ea19b6dd0c9cbe116b8fd469d2960662a4a5d60984a81454afad89aa",
@@ -3659,7 +3659,7 @@
     "man/chemi_resolver_hcodes.Rd": "fc63556c519148628e4f3effe52996f7e3ac94f1280c169377ba0427fb21c1c4",
     "man/chemi_resolver_links.Rd": "697c05d4e3bab69caba3775617622a29719166eacf287bf99af70e0d0de8ecb9",
     "man/chemi_resolver_lookup.Rd": "635c614646c655f3a011384061793003fe10a5718804ca37d340d9c75a5b10c0",
-    "man/chemi_resolver_lookup_bulk.Rd": "2306420af9fe5bbf6cf433d4686c023661feb32ae6ae88591ff5e60cfb453258",
+    "man/chemi_resolver_lookup_bulk.Rd": "7fce2b13a64ce0c16972746970bd8aec6f87824a653b428b519bea366e7063da",
     "man/chemi_resolver_lookup_casrn.Rd": "a07a9902f221663227ccf0e12a8a712e3a1da3c23579dacd731668f2239dbdc3",
     "man/chemi_resolver_mesh.Rd": "5741e0cd7cf259c5d357524070025a9821e392779505723feb71c4d4bde7e208",
     "man/chemi_resolver_metadata.Rd": "74c366c3667e79bd53399ad09c9b49351a4798b8e8f8dd45fc7047ff3f28652b",
@@ -3721,7 +3721,7 @@
     "man/chemi_toxprints_assays.Rd": "b1c98f48390ed8f2fa876f2bce1a4dce350e5373e80ece44d92bdeecf7e3e314",
     "man/chemi_toxprints_assays_by_name.Rd": "3fbb9affeb522e936292c6f88a9f65732482c20ebcbbfa0cbe06199add056a4f",
     "man/chemi_toxprints_assays_check.Rd": "72333f2481780bde4fde934938fd69f7cb5850e0a5e53b7d484462a7ff93e3ea",
-    "man/chemi_toxprints_bulk.Rd": "912daaa9fa4bf29eaf7b5752922a24ff80d4c0e47dafd8c654d1e8e74a09d4c9",
+    "man/chemi_toxprints_bulk.Rd": "c3763e2ef432b09bfe5b229bde6859e74482def213b0ae394ef8abf2a6e5098a",
     "man/chemi_toxprints_calculate.Rd": "9a44f00f1b683acd8351713d330008016bb544917e64eff7172c9ce4c1a0ab9f",
     "man/chemi_toxprints_calculate_bulk.Rd": "4880ce5a2c273afe4f2abdc4d3ed0a416aca9cf2b38b0bf46fa38d407a997f80",
     "man/chemi_toxprints_chemicals_categories.Rd": "82af374d5cec81db57bc24c78ec90bca974d6ec2f3fb537d8d7e61bd734a8dde",
@@ -3737,11 +3737,11 @@
     "man/chemi_toxprints_toxprints_categories.Rd": "674fa77c92b1f5309b2e781a7244c61c95e5ccc4820e178893ad0c2f633bf797",
     "man/chemi_toxprints_version.Rd": "a70fb26f76872489ddc8c366d4dc9df56aef2e18e28acd30bd3002d59a8465b4",
     "man/chemi_webtest.Rd": "2aa6be5b182775df6f9303f54004f4112015c38eda320fe299b9da9c78d43ddc",
-    "man/chemi_webtest_bulk.Rd": "5caff3f90a5c04159fa1ef8cdadbe2f0aa3f4a510f18cb9fa1a078e9b15682ef",
+    "man/chemi_webtest_bulk.Rd": "c85d8901ba44d98653b8cbd70e305362be48881dd22381ffd32fad4fb8588ad0",
     "man/chemi_webtest_export_append.Rd": "c92b61e7026c6fd2a65821837a29c6a66305bd1758bb99d27ef574004b8bf5bf",
     "man/chemi_webtest_metadata.Rd": "44e3cd4ac4b4af2f803cec9bb145fb91f62d43c6b84a56d7bbb378dc184f63fb",
     "man/chemi_webtest_predict.Rd": "6fc561ad80f33a446fa8659887f0f03ebfcec4674ab1e53150e9e47d64f764b6",
-    "man/chemi_webtest_predict_bulk.Rd": "34576d5c806f0e90914a20fdc6277e7d9f6133e334c2261ae6264ebf8ff6786a",
+    "man/chemi_webtest_predict_bulk.Rd": "bd4ddf5af60b0648136e30d781203f08acf8e2baffc559ab4442a2fc4a71fe6f",
     "man/chemi_webtest_predict_export.Rd": "31d3c1cbafa288fdb3ff16013bae4d7fa4ecfdd925a0b47df41feae7cbbb099b",
     "man/chemi_webtest_report.Rd": "083509f717325edc60d88277dcc6cbf5b0180bb9e23cc96492a9845bcf58a8f1",
     "man/chemi_webtest_version.Rd": "62658ab301a4afd8a3c80b6969b0eca08cacf222462a5ea6a0bd7414833ca591",
@@ -4037,7 +4037,7 @@
     "specmill.yml": "0a9215eb43626036231bf400919d629995bfb3d0fee166099eeb86e2eee98f2e",
     "tests/testthat/fixtures/specmill-contracts.rds": "8a0cffd99d64f7ea0bd2cc25afcaab205e7f4baed1f8875a11e422286a01f735"
   },
-  "callbacks": "3952d8a9c1c49fe7b42bb669fec255fed37d6d8006d6b3fd2d2719578d81d4cd",
+  "callbacks": "8a7a3c820dcc08b0900c64245c02e8e8ac11b9ad07ef289b6692bd3aa7f49555",
   "formatter": {
     "name": "air",
     "version": "0.11.0"

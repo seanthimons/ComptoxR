@@ -103,6 +103,23 @@ selected_details <- ct_chemical_detail_search_by_dtxsid_bulk(selected_ids)
 selected_exposure <- ct_exposure_seem_general_search_by_dtxsid_bulk(selected_ids)
 ```
 
+## Chemi request sizes
+
+`chemi_resolver_lookup_bulk()` removes duplicate, missing and empty IDs before
+sending up to 1,000 IDs per request. For example, 1,001 distinct IDs produce
+two requests and one combined result.
+
+`chemi_descriptors_bulk()`, `chemi_rdkit_bulk()`, `chemi_padel_bulk()`,
+`chemi_mordred_bulk()`, `chemi_webtest_bulk()` and
+`chemi_webtest_predict_bulk()` also split inputs at 1,000. Wide results keep
+the original `input_index`, including when one input has several predictions.
+With `output = "raw"`, a single batch returns its usual payload and multiple
+batches return a list of payloads in input order.
+
+`chemi_toxprints_bulk()` uses the smaller of the current `batch_limit()`
+setting and 1,000. The package sets this to 200 on load. The other wrappers
+listed above use a fixed limit independent of this setting.
+
 ## Iterate only when no bulk wrapper exists
 
 IVIVE has no bulk wrapper. Property summaries, fate summaries, production

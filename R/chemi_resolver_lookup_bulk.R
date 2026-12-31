@@ -4,7 +4,7 @@
 #' @description
 #' `r lifecycle::badge("stable")`
 #'
-#' Performs bulk lookup of chemical identifiers via POST endpoint.
+#' Looks up at most 1,000 unique, nonempty identifiers per POST request.
 #' @param ids Character vector of chemical identifiers to look up. All identifiers must be of the same type or type should be AnyId.
 #' @param idsType Type of identifier. Options: DTXSID, DTXCID, SMILES, MOL, CAS, Name, InChI, InChIKey, InChIKey_1, AnyId (default: AnyId)
 #' @param fuzzy Fuzzy lookup setting. Options: Not, Anywhere, Start, Word, CloseSyntactic, CloseSemantic (default: Not)
@@ -40,27 +40,42 @@ chemi_resolver_lookup_bulk <- function(
     "format" = format,
     "tidy" = function() tidy
   )
-  state <- run_hook("chemi_resolver_lookup_bulk", "pre_request", base::list(params = params))
-  if (base::isTRUE(state$skip_request)) {
-    base::return(state$result)
+  send <- function(params) {
+    result <- .ct_request(
+      "method" = "POST",
+      "path" = "/api/resolver/lookup",
+      "path_params" = structure(list(), names = character(0)),
+      "query" = structure(list(), names = character(0)),
+      "body" = .ct_lookup_body(params),
+      "headers" = list(Accept = "application/json"),
+      "server" = list(url = "https://cim.epa.gov"),
+      "server_resolver" = list(name = ".ct_server_url", key = "chemi_burl", relative = "/"),
+      "auth" = list(),
+      "response_policy" = function(response, context, decode) {
+        context$query <- params[["ids"]]
+        context$endpoint <- "resolver/lookup"
+        list(.ct_chemi_result(response, context, decode, tidy = params[["tidy"]]()))
+      }
+    )
+    result
   }
-  changed <- base::intersect(base::names(params), base::names(state$params))
-  params[changed] <- state$params[changed]
-  result <- .ct_request(
-    "method" = "POST",
-    "path" = "/api/resolver/lookup",
-    "path_params" = structure(list(), names = character(0)),
-    "query" = structure(list(), names = character(0)),
-    "body" = .ct_lookup_body(params),
-    "headers" = list(Accept = "application/json"),
-    "server" = list(url = "https://cim.epa.gov"),
-    "server_resolver" = list(name = ".ct_server_url", key = "chemi_burl", relative = "/"),
-    "auth" = list(),
-    "response_policy" = function(response, context, decode) {
-      context$query <- params[["ids"]]
-      context$endpoint <- "resolver/lookup"
-      .ct_chemi_result(response, context, decode, tidy = params[["tidy"]]())
-    }
+  result <- .ct_request_each(
+    function(chunk) {
+      params["ids"] <- base::list(chunk)
+      send(params)
+    },
+    params[["ids"]],
+    1000L,
+    on_error = "stop"
   )
   result
+  if (base::inherits(result, "httr2_request")) {
+    base::return(result)
+  }
+  base::get(
+    "format_lookup_batches",
+    envir = base::parent.env(base::environment()),
+    mode = "function",
+    inherits = FALSE
+  )(base::list(result = result, params = params))
 }

@@ -1,7 +1,5 @@
 # Request bodies now follow their declared schema; native_resolved_payloads asserts those fields.
 test_that("similarity map preserves private pre state, partial updates and public post state", {
-  ns <- asNamespace('ComptoxR')
-  legacy <- eval(readRDS(test_path('fixtures/native-similaritymap-state.rds'))$legacy[[3L]], ns)
   variants <- list(
     identity = function(data) data,
     partial = function(data) {
@@ -27,7 +25,6 @@ test_that("similarity map preserves private pre state, partial updates and publi
       data
     }
   )
-  results <- list()
   for (v in names(variants)) {
     for (args in list(
       list(query = 'CCO'),
@@ -58,37 +55,37 @@ test_that("similarity map preserves private pre state, partial updates and publi
           },
           .package = 'httr2'
         )
-        invoke <- function(fn) {
-          trace <<- wire <<- list()
-          warnings <- character()
-          value <- withCallingHandlers(
-            tryCatch(suppressMessages(do.call(fn, args)), error = identity),
-            warning = function(w) {
-              warnings <<- c(warnings, conditionMessage(w))
-              invokeRestart('muffleWarning')
-            }
-          )
-          list(
-            value = if (inherits(value, 'error')) NULL else value,
-            error = if (inherits(value, 'error')) list(class = class(value), message = conditionMessage(value)),
-            warnings = warnings,
-            trace = trace,
-            wire = wire
-          )
+        fn <- chemi_resolver_getsimilaritymap
+        if (v == "skip") {
+          expect_identical(do.call(fn, args), list(skipped = TRUE))
+          expect_length(wire, 0L)
+          expect_length(trace, 1L)
+        } else if (!length(args$query) && !v %in% c("private", "nullquery")) {
+          expect_error(do.call(fn, args), "Either query or chemicals")
+          expect_length(wire, 0L)
+          expect_length(trace, 1L)
+        } else {
+          result <- do.call(fn, args)
+          expect_identical(result, list(post_result = list(order = list(), similarity = list())))
+          expect_identical(vapply(trace, `[[`, "", "stage"), c("pre_request", "post_response"))
+          params <- trace[[1]]$data$params
+          expect_true("chemicals" %in% names(params))
+          params$chemicals <- NULL
+          if (v == "partial") {
+            params$section <- "reviewed"
+          }
+          expect_identical(trace[[2]]$data$params, params)
+          expect_length(wire, 1L)
+          expect_identical(wire[[1]]$accept, "application/json")
+          suffix <- if (!is.null(params$sort)) paste0("?sort=", tolower(params$sort)) else ""
+          expect_true(endsWith(wire[[1]]$url, paste0("/resolver/getsimilaritymap", suffix)))
         }
-        a <- invoke(legacy)
-        b <- invoke(chemi_resolver_getsimilaritymap)
-        results[[length(results) + 1L]] <<- list(variant = v, args = args, old = a, new = b, equal = identical(a, b))
-        expect_identical(a, b, info = paste(v, paste(args, collapse = "|")))
       })
     }
   }
-  expect_identical(formals(legacy), formals(chemi_resolver_getsimilaritymap))
 })
 
 test_that("similarity map keeps real resolution and format hooks around native HTTP", {
-  ns <- asNamespace('ComptoxR')
-  legacy <- eval(readRDS(test_path('fixtures/native-similaritymap-state.rds'))$legacy[[3L]], ns)
   local_mocked_bindings(
     chemi_resolver_lookup_bulk = function(...) {
       list(
@@ -107,16 +104,25 @@ test_that("similarity map keeps real resolution and format hooks around native H
     },
     .package = 'httr2'
   )
-  for (format in c('cluster', 'long', 'raw', 'invalid')) {
-    invoke <- function(fn) {
-      requests <<- list()
-      value <- tryCatch(fn(c('one', 'two'), format = format), error = identity)
-      list(
-        result = if (inherits(value, 'error')) NULL else value,
-        error = if (inherits(value, 'error')) list(class = class(value), message = conditionMessage(value)),
-        requests = requests
-      )
-    }
-    expect_identical(invoke(chemi_resolver_getsimilaritymap), invoke(legacy), info = format)
+  ids <- c("ONE", "TWO")
+  query <- c("one", "two")
+  cluster <- chemi_resolver_getsimilaritymap(query, format = "cluster")
+  expect_identical(cluster$mol_names, tibble::tibble(dtxsid = ids, name = c("A", "B")))
+  expect_identical(cluster$similarity, matrix(c(0, 0.25, 0.25, 0), 2, dimnames = list(ids, ids)))
+  expect_s3_class(cluster$hc, "hclust")
+  expect_equal(cluster$hc$height, 0.75)
+  expect_identical(cluster$hc$method, "complete")
+  expect_identical(
+    chemi_resolver_getsimilaritymap(query, format = "long"),
+    tibble::tibble(parent = ids, child = rev(ids), value = c(0.25, 0.25))
+  )
+  expect_identical(
+    chemi_resolver_getsimilaritymap(query, format = "raw"),
+    jsonlite::fromJSON(json, simplifyVector = FALSE)
+  )
+  expect_error(chemi_resolver_getsimilaritymap(query, format = "invalid"), class = "comptoxr_post_response_hook_error")
+  expect_length(requests, 4L)
+  for (request in requests) {
+    expect_true(endsWith(request$url, "/resolver/getsimilaritymap?sort=false"))
   }
 })

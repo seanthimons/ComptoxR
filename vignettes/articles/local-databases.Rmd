@@ -54,6 +54,32 @@ dss_search("benzene", limit = 20)
 dss_resolve("71-43-2")
 ```
 
+## Inspect DSSTox properties
+
+New DSSTox builds store one row per source record in `dsstox_properties`.
+Join it to the `dsstox` lookup on `DTXSID` to retrieve `DTXCID`, `AVERAGE_MASS`,
+`MONOISOTOPIC_MASS`, `QSAR_READY_SMILES`, and `MS_READY_SMILES`. All five
+fields use text to preserve source formatting, including decimal precision.
+Missing values and absent columns appear as SQL `NULL`.
+
+Ordinary `SMILES` remains searchable in `dsstox`. The five properties are
+excluded from searches. Older databases may lack the properties table.
+
+```{r}
+con <- dss_connect()
+if (DBI::dbExistsTable(con, "dsstox_properties")) {
+  print(DBI::dbGetQuery(
+    con,
+    "SELECT p.*, d.values AS SMILES
+     FROM dsstox_properties p
+     LEFT JOIN dsstox d ON p.DTXSID = d.DTXSID AND d.parent_col = 'SMILES'
+     WHERE p.DTXSID = ?",
+    params = list("DTXSID3039242")
+  ))
+}
+dss_disconnect()
+```
+
 ## Develop ComptoxR
 
 Read the standalone [development lifecycle](development-lifecycle.html) before

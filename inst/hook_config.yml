@@ -742,8 +742,6 @@ ct_chemical_detail_search_by_dtxcid:
 
 chemi_resolver_lookup_bulk:
   bespoke_test: "tests/testthat/test-chemi_resolver_chemical_resolution.R"
-  pre_request:
-    - prepare_lookup_request
 
 chemi_amos_analytical_qc_keyset_pagination:
   bespoke_test: "tests/testthat/test-native_pagers.R"

@@ -474,6 +474,11 @@ webtest_prediction_wide <- function(data, prediction_result) {
 #' @return A wide prediction tibble or the raw PredictionResult with provenance.
 #' @noRd
 filter_webtest_prediction_result <- function(data) {
+  result <- filter_webtest_prediction_result_payload(data)
+  if (isTRUE(data$params$.collect_batches)) list(result) else result
+}
+
+filter_webtest_prediction_result_payload <- function(data) {
   hook_name <- "filter_webtest_prediction_result"
 
   tryCatch(

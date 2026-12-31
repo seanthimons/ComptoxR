@@ -320,7 +320,7 @@ groups:
           tags:
             apiStage: public
           description: Calculates ToxPrint descriptors using the Cheminformatics service without
-            CTX authentication. Inputs are cleaned and split by batch_limit, default 100.
+            CTX authentication. Inputs are cleaned and split by batch_limit (200 on package load), up to 1,000 chemicals per request.
         normalize_inputs:
           query: .ct_legacy_query
         batch:
@@ -329,6 +329,7 @@ groups:
           max_items:
             env: batch_limit
             default: 100
+            cap: 1000
           on_error:
             single: stop
             multiple: drop

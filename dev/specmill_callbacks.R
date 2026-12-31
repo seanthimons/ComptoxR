@@ -165,7 +165,7 @@ toxprint_response <- function(operation) quote(function(response, context, decod
     quote(function(response, context, decode) {
         context$query <- params[["ids"]]
         context$endpoint <- "resolver/lookup"
-        .ct_chemi_result(response, context, decode, tidy = params[["tidy"]]())
+        list(.ct_chemi_result(response, context, decode, tidy = params[["tidy"]]()))
     })
 }
 

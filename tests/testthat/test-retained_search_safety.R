@@ -55,7 +55,13 @@ test_that('search localhost requests preserve paging, partial failures and condi
     stages <<- c(stages, stage)
     original_hook(name, stage, data)
   })
+  rlang::local_bindings(probe_observer = function(response) {
+    observed <<- c(observed, response$status_code)
+    expect_identical(response$url, paste0(getOption("ComptoxR.chemi_burl"), "/search"))
+  }, .env = .ComptoxREnv)
+  observed <- integer()
   invoke <- function(scenario, all_pages = FALSE) {
+    observed <<- integer()
     unlink(list.files(directory, pattern = '^request-', full.names = TRUE))
     saveRDS(scenario, file.path(directory, 'scenario.rds'))
     file.create(file.path(directory, 'reset'))
@@ -67,6 +73,8 @@ test_that('search localhost requests preserve paging, partial failures and condi
         warnings <<- c(warnings, conditionMessage(w)); invokeRestart('muffleWarning')
       })
     requests <- lapply(list.files(directory, pattern = '^request-', full.names = TRUE), readRDS)
+    expected <- vapply(scenario, `[[`, 0L, "status")
+    expect_identical(observed, expected[seq_along(requests)])
     list(value = value, requests = requests, stages = stages, warnings = warnings)
   }
   page <- function(offset, total = 2L) list(status = 200L, body = jsonlite::toJSON(list(
@@ -80,24 +88,31 @@ test_that('search localhost requests preserve paging, partial failures and condi
   expect_identical(single$requests[[1L]]$path, '/search')
   expect_match(single$requests[[1L]]$content_type, 'application/json')
   first <- jsonlite::fromJSON(single$requests[[1L]]$body, simplifyVector = FALSE)
+  expect_identical(first$inputType, "MOL")
   expect_identical(first$searchType, 'MASS')
+  expect_equal(first$params$limit, 1)
+  expect_equal(first$params[['max-mass']], 101)
   expect_identical(first$params[['mass-type']], 'monoisotopic-mass')
   expect_equal(first$params[['min-mass']], 100)
   expect_null(first$offset)
   paged <- invoke(list(page(0), page(1)), TRUE)
   expect_length(paged$requests, 2L)
   expect_identical(paged$stages, c('pre_request', 'post_response'))
+  initial <- jsonlite::fromJSON(paged$requests[[1L]]$body, simplifyVector = FALSE)
+  expect_equal(initial$offset, 0)
+  initial$offset <- NULL
+  expect_identical(initial, first)
   second <- jsonlite::fromJSON(paged$requests[[2L]]$body, simplifyVector = FALSE)
   expect_equal(second$offset, 1)
   second$offset <- NULL
   expect_identical(second, first)
   # The retained post hook expects an envelope, while paging returns collected records.
   expect_identical(paged$value, tibble::tibble())
-  partial <- invoke(list(page(0), list(status = 500L, body = '{"error":"sentinel"}')), TRUE)
-  expect_length(partial$requests, 2L)
-  expect_identical(partial$stages, c('pre_request', 'post_response'))
-  expect_identical(partial$value, tibble::tibble())
   for (status in c(404L, 500L)) {
+    partial <- invoke(list(page(0), list(status = status, body = '{"error":"sentinel"}')), TRUE)
+    expect_length(partial$requests, 2L)
+    expect_identical(partial$stages, c('pre_request', 'post_response'))
+    expect_identical(partial$value, tibble::tibble())
     failed <- invoke(list(list(status = status, body = '{"error":"sentinel"}')))
     expect_length(failed$requests, 1L)
     expect_identical(failed$stages, 'pre_request')
@@ -115,4 +130,23 @@ test_that('search localhost requests preserve paging, partial failures and condi
   expect_s3_class(malformed_records$value$parent, 'purrr_error_indexed')
   expect_identical(malformed_records$value$parent$location, 1L)
   expect_s3_class(malformed_records$value$parent$parent, 'tibble_error_incompatible_size')
+
+
+  denied <- list(status = 401L, body = '{"error":"sentinel"}')
+  expect_s3_class(invoke(list(denied))$value, "specmill_call_error")
+  expect_s3_class(invoke(list(page(0), denied), TRUE)$value, "specmill_call_error")
+  for (body in c('{broken', '{"records":[{"sid":"one"}],"offset":"bad","recordsCount":1,"totalRecordsCount":2}')) {
+    bad <- invoke(list(list(status = 200L, body = body)), TRUE)
+    expect_s3_class(bad$value, "error")
+    expect_length(bad$requests, 1L)
+  }
+  withr::with_options(list(comptoxr_native.request = list(timeout = -1)), {
+    invalid <- invoke(list(page(0)))
+    expect_s3_class(invalid$value, "specmill_call_error")
+    expect_length(invalid$requests, 0L)
+  })
+  server$kill()
+  closed <- invoke(list(page(0)))
+  expect_s3_class(closed$value, "httr2_failure")
+  expect_length(closed$requests, 0L)
 })

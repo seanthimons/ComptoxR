@@ -794,6 +794,11 @@ descriptor_record_error <- function(record, headers) {
 }
 
 format_descriptor_result <- function(data) {
+  result <- format_descriptor_result_payload(data)
+  if (isTRUE(data$params$.collect_batches)) list(result) else result
+}
+
+format_descriptor_result_payload <- function(data) {
   if (identical(data$params$output, "raw")) {
     return(descriptor_raw_result(data))
   }
@@ -862,4 +867,22 @@ format_descriptor_result <- function(data) {
   }
 
   tibble::as_tibble(columns, .name_repair = "minimal")
+}
+
+# A raw payload can itself be an unnamed list (including an empty list).
+# Keep it intact when Specmill combines the records from multiple requests.
+format_calculation_batches <- function(data) {
+  batches <- data$result
+  if (!length(batches)) return(batches)
+  if (length(batches) == 1L) return(batches[[1L]])
+  if (!is.data.frame(batches[[1L]])) return(batches)
+
+  # WebTEST can emit several rows for the same input. Each chunk numbers
+  # its inputs from one, including unresolved inputs and missing values.
+  offset <- 0L
+  for (i in seq_along(batches)) {
+    batches[[i]]$input_index <- batches[[i]]$input_index + offset
+    offset <- max(batches[[i]]$input_index)
+  }
+  dplyr::bind_rows(batches)
 }
