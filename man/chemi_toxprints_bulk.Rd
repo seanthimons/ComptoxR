@@ -15,7 +15,7 @@ One row per chemical, with descriptor vectors and service metadata retained in d
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Calculates ToxPrint descriptors using the Cheminformatics service without CTX authentication. Inputs are cleaned and split by batch_limit, default 100.
+Calculates ToxPrint descriptors using the Cheminformatics service without CTX authentication. Inputs are cleaned and split by batch_limit (200 on package load), up to 1,000 chemicals per request.
 }
 \examples{
 \dontrun{

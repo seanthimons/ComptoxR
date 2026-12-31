@@ -801,6 +801,11 @@ groups:
             apiStage: public
       # why: inputs keep released argument names/defaults; request arguments pin the released wire call; accepts the released identifier/query input forms; docs keep the released title, return and examples; defers inputs to hooks; hooks/extra arguments come from inst/hook_config.yml
       POST /api/resolver/lookup:
+        batch:
+          input: ids
+          split: yes
+          max_items: 1000
+        result_formatter: format_lookup_batches
         inputs:
           ids:
             type: character
@@ -873,7 +878,7 @@ groups:
               TSV, JSON, XLSX, PDF, HTML, XML, DOCX'
             tidy: Logical; if TRUE (default), return a tibble. If FALSE, return a cleaned
               list.
-          description: Performs bulk lookup of chemical identifiers via POST endpoint.
+          description: Looks up at most 1,000 unique, nonempty identifiers per POST request.
         defer_inputs: tidy
       # why: inputs keep released argument names/defaults; hides internal parameters from the public signature; request arguments pin the released wire call; docs keep the released title, return and examples; request controls keep the released error behaviour; hooks/extra arguments come from inst/hook_config.yml; renamed from chemi_resolver_orderBySimilarity
       POST /api/resolver/orderBySimilarity:

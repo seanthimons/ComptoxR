@@ -1,9 +1,9 @@
 {
   "artifact_schema": "unit_test_readiness_audit/v1",
   "metadata": {
-    "generated_at_utc": "2026-12-30T20:32:27Z",
-    "source_branch": "test/retire-legacy-parity",
-    "source_commit": "78a183b87493ff159d53a0860a912b089029dffa",
+    "generated_at_utc": "2026-12-31T01:45:14Z",
+    "source_branch": "fix/chemi-batch-limit",
+    "source_commit": "47e94dd18464ea2bda4b4055124dee3ef7851933",
     "issue": {
       "github_issue": 180,
       "bean": "ComptoxR-wsxo",
@@ -44,7 +44,7 @@
     "files": {
       "r_files": 520,
       "rd_files": 556,
-      "test_files": 358,
+      "test_files": 359,
       "test_helpers": 7,
       "test_tool_files": 0,
       "fixture_yaml_files": 0,
@@ -52,17 +52,17 @@
     },
     "test_style": {
       "generated_header_test_files": 11,
-      "non_generated_header_test_files": 347,
-      "backticked_endpoint_call_files": 67,
+      "non_generated_header_test_files": 348,
+      "backticked_endpoint_call_files": 68,
       "generated_backticked_endpoint_call_files": 0,
-      "non_generated_backticked_endpoint_call_files": 67,
+      "non_generated_backticked_endpoint_call_files": 68,
       "files_with_without_parameters_generated_case": 1,
       "generated_files_with_without_parameters_case": 0,
       "non_generated_files_with_without_parameters_case": 1,
       "files_using_vcr": 0,
       "generated_files_using_vcr": 0,
       "non_generated_files_using_vcr": 0,
-      "files_using_mocked_bindings": 322,
+      "files_using_mocked_bindings": 323,
       "files_using_skip_on_cran": 0,
       "files_using_skip_if_no_key": 1,
       "files_using_skip_if_offline": 2,
@@ -78,7 +78,7 @@
         "contract-chemi": 94,
         "native": 48,
         "ct": 15,
-        "chemi": 12,
+        "chemi": 13,
         "contract-epi": 11,
         "hooks": 4,
         "cts": 3,
@@ -360,7 +360,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-ct_chemical_search_equal_batch_limit.R", "tests/testthat/test-generate_tests_pipeline.R", "tests/testthat/test-header.R", "tests/testthat/test-native_failure_empty.R", "tests/testthat/test-native_normalization.R", "tests/testthat/test-native_released_facades_v42.R", "tests/testthat/test-package_sitrep.R", "tests/testthat/test-retained_normalization.R", "tests/testthat/test-toxprints_bulk.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-ct_chemical_search_equal_batch_limit.R", "tests/testthat/test-generate_tests_pipeline.R", "tests/testthat/test-header.R", "tests/testthat/test-native_failure_empty.R", "tests/testthat/test-native_normalization.R", "tests/testthat/test-native_released_facades_v42.R", "tests/testthat/test-package_sitrep.R", "tests/testthat/test-retained_normalization.R", "tests/testthat/test-toxprints_bulk.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -1650,7 +1650,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-api-compatibility-probe.R", "tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_descriptor_ownership.R"],
+          "literal_reference_files": ["tests/testthat/test-api-compatibility-probe.R", "tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_descriptor_ownership.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -1810,7 +1810,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-descriptor_null_cells.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_four_calculations.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-descriptor_null_cells.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_four_calculations.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -1950,7 +1950,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-native_calculation.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-native_calculation.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -2120,7 +2120,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-native_calculation.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-native_calculation.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -2420,7 +2420,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi_descriptor_smiles_hooks.R", "tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-chemi_resolver_getsimilaritymap_sort.R", "tests/testthat/test-chemi_resolver_transformations.R", "tests/testthat/test-cts_metabolizer_run.R", "tests/testthat/test-hooks_compound.R", "tests/testthat/test-hooks_hazard.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_classifier_bodies.R", "tests/testthat/test-native_resolved_http.R", "tests/testthat/test-native_resolved_payloads.R", "tests/testthat/test-native_safety_rqcodes.R", "tests/testthat/test-native_similaritymap_state.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi_descriptor_smiles_hooks.R", "tests/testthat/test-chemi_resolver_chemical_resolution.R", "tests/testthat/test-chemi_resolver_getsimilaritymap_sort.R", "tests/testthat/test-chemi_resolver_transformations.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-cts_metabolizer_run.R", "tests/testthat/test-hooks_compound.R", "tests/testthat/test-hooks_hazard.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_classifier_bodies.R", "tests/testthat/test-native_resolved_http.R", "tests/testthat/test-native_resolved_payloads.R", "tests/testthat/test-native_safety_rqcodes.R", "tests/testthat/test-native_similaritymap_state.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -3030,7 +3030,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": "tests/testthat/test-toxprints_bulk.R",
+          "literal_reference_files": ["tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-toxprints_bulk.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -3190,7 +3190,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-native_calculation.R"],
+          "literal_reference_files": ["tests/testthat/test-chemi_descriptor_contracts.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-native_calculation.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },
@@ -3230,7 +3230,7 @@
           "named_test_file": false,
           "named_test_files": [],
           "literal_test_reference": true,
-          "literal_reference_files": ["tests/testthat/test-api-compatibility-probe.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_four_calculations.R"],
+          "literal_reference_files": ["tests/testthat/test-api-compatibility-probe.R", "tests/testthat/test-chemi-batch-limit.R", "tests/testthat/test-hooks-webtest.R", "tests/testthat/test-native_calculation.R", "tests/testthat/test-native_four_calculations.R"],
           "intentionally_excluded": false,
           "exclusion": []
         },

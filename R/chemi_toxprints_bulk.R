@@ -4,7 +4,7 @@
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Calculates ToxPrint descriptors using the Cheminformatics service without CTX authentication. Inputs are cleaned and split by batch_limit, default 100.
+#' Calculates ToxPrint descriptors using the Cheminformatics service without CTX authentication. Inputs are cleaned and split by batch_limit (200 on package load), up to 1,000 chemicals per request.
 #' @param query Character vector of chemical structure strings. SMILES work in production and development; DTXSID support depends on the service deployment.
 #' @return One row per chemical, with descriptor vectors and service metadata retained in descriptors and info list-columns.
 #' @apiStage public
@@ -21,7 +21,7 @@ chemi_toxprints_bulk <- function(query) {
     mode = "function",
     inherits = TRUE
   )(query)
-  .batch_limit <- .api_validation$batch_limit("batch_limit", 100L, NULL)
+  .batch_limit <- .api_validation$batch_limit("batch_limit", 100L, 1000L)
   params <- base::list("query" = query)
   send <- function(params) {
     result <- .ct_request(

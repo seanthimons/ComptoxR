@@ -123,6 +123,13 @@ groups:
             apiStage: public
       # why: inputs keep released argument names/defaults; post-processing still runs when a hook skips the request; post-processing state carries hook data; request arguments pin the released wire call; docs keep the released title, return and examples; server resolver keeps the user-overridable base URL option; request controls keep the released error behaviour; hooks/extra arguments come from inst/hook_config.yml
       POST /api/mordred:
+        batch:
+          input: chemicals
+          split: yes
+          max_items: 1000
+        private_params:
+          .collect_batches: yes
+        result_formatter: format_calculation_batches
         inputs:
           chemicals:
             type: character
@@ -188,6 +195,8 @@ groups:
               value:
                 preserve_errors: yes
         docs:
+          description: Sends at most 1,000 inputs per request. Wide results retain the original
+            input positions. For multiple requests, raw output is a list of payloads in input order.
           title: Generate descriptors for multiple molecules
           lifecycle: experimental
           parameters:

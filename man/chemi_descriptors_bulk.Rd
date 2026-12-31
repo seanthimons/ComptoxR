@@ -34,6 +34,8 @@ Returns a tibble with results
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+Sends at most 1,000 inputs per request. Wide results retain the original input positions. For multiple requests, raw output is a list of payloads in input order.
 }
 \examples{
 \dontrun{
