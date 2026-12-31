@@ -35,7 +35,7 @@ A tibble when tidy is TRUE, otherwise the decoded JSON response.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
 
-Performs bulk lookup of chemical identifiers via POST endpoint.
+Looks up at most 1,000 unique, nonempty identifiers per POST request.
 }
 \examples{
 \dontrun{

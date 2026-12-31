@@ -36,3 +36,14 @@
     }
     result
 }
+
+# Keep each decoded response intact until we know whether it is a table,
+# an array of matches, or a lookup keyed by identifier.
+format_lookup_batches <- function(data) {
+  batches <- data$result
+  if (!length(batches)) return(batches)
+  if (length(batches) == 1L) return(batches[[1L]])
+  if (inherits(batches[[1L]], "httr2_request")) return(batches)
+  if (is.data.frame(batches[[1L]])) return(dplyr::bind_rows(batches))
+  do.call(c, batches)
+}
